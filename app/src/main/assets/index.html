@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>交易所看盤</title>
+<style>:root {
+  --bg: #EEF1F5; --surface: #FFFFFF; --stripe: #F8FAFC; --line: #D5DBE4; --head: #F4F6F9;
+  --ink: #1E2533; --ink2: #5B6577; --muted: #6E7787;
+  --accent: #E0661A; --btn: #C2540F; --btn-press: #A9480B; --soft: #FFEBD9; --soft-ink: #9A410A;
+  --select: #DDE7F6; --good: #1F8A4C; --bad: #C62828; --up: #C62828; --down: #1F8A4C;
+  --tip-bg: #1A2238; --tip-line: #3C4A6E; --tip-ink: #F2F4F8; --tip-dim: #AEB8CC; --gold: #FFCC33;
+  --g1: #66CCFF; --g2: #B794FF; --g3: #FFCC33;
+  --r: 12px; --bar: 56px; --nav: 64px;
+  --font: "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font); font-size: 15px; line-height: 1.45; color: var(--ink); background: var(--bg);
+  overscroll-behavior: none; -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+input { font: inherit; }
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 頂部 */
+.appbar {
+  position: fixed; inset: 0 0 auto 0; height: var(--bar); z-index: 20; display: flex; align-items: center;
+  gap: 10px; padding: 0 8px 0 16px; background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.logo {
+  width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid;
+  place-items: center; font-weight: 700; font-size: 16px; flex: none;
+}
+.appbar h1 { font-size: 17px; margin: 0; line-height: 1.2; }
+.status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.ok { background: var(--good); } .dot.bad { background: var(--bad); }
+.appbar .spacer { flex: 1; }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); }
+.icon-btn:active { background: var(--head); }
+.icon-btn svg { width: 22px; height: 22px; }
+.spin svg { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin svg { animation: none; } }
+
+/* 主畫面 */
+main { padding: calc(var(--bar) + 12px) 14px calc(var(--nav) + 20px); min-height: 100%; }
+.subline { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px;
+  color: var(--ink2); margin: 2px 2px 10px; }
+.section-title { font-size: 13px; font-weight: 700; color: var(--ink2); margin: 18px 2px 8px; }
+
+/* 底部分頁 */
+.tabbar {
+  position: fixed; inset: auto 0 0 0; height: var(--nav); z-index: 20; display: flex; background: var(--surface);
+  border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; font-size: 12px; color: var(--ink2); position: relative; }
+.tabbar svg { width: 24px; height: 24px; }
+.tabbar button.on { color: var(--btn); font-weight: 700; }
+.tabbar button.on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px;
+  border-radius: 0 0 3px 3px; background: var(--accent); }
+.badge { position: absolute; top: 7px; left: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; background: var(--btn); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+
+/* 卡片 */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.wcard { display: block; width: 100%; text-align: left; padding: 14px 14px 12px; margin-bottom: 10px; }
+.wcard:active { background: var(--stripe); }
+.wcard.hit { background: var(--soft); border-color: #F3C9A6; }
+.wtop { display: flex; align-items: center; gap: 8px; }
+.wtop h3 { margin: 0; font-size: 16px; font-weight: 700; flex: 1; min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--head);
+  color: var(--ink2); flex: none; }
+.tag.hit { background: var(--btn); color: #fff; }
+.more { width: 36px; height: 30px; margin: -6px -8px -6px 0; border-radius: 8px; color: var(--ink2);
+  display: grid; place-items: center; flex: none; }
+.more svg { width: 20px; height: 20px; }
+.wprice { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+.big { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; }
+.wcard.hit .big { color: var(--soft-ink); }
+.chg { font-size: 13px; font-weight: 700; }
+.chg.up { color: var(--up); } .chg.down { color: var(--down); } .chg.flat { color: var(--muted); }
+.short { font-size: 13px; color: var(--ink2); }
+.wmeta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink2); margin-top: 6px; }
+.wmeta b { color: var(--ink); font-weight: 700; }
+.wstats { margin-top: 8px; font-size: 12.5px; color: var(--ink2); background: var(--stripe); border-radius: 8px;
+  padding: 6px 8px; overflow-wrap: anywhere; }
+.wcard.hit .wstats { background: rgba(255, 255, 255, .6); }
+.none-sell .big { color: var(--muted); font-size: 20px; }
+
+.empty { text-align: center; color: var(--ink2); padding: 48px 20px; }
+.empty strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+
+/* 提醒 */
+.alert { display: flex; gap: 10px; align-items: flex-start; background: var(--soft); border-left: 4px solid var(--accent);
+  border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; color: var(--soft-ink); font-size: 13.5px; font-weight: 700; }
+.alert p { margin: 0; flex: 1; }
+.alert button { font-size: 13px; font-weight: 700; color: var(--soft-ink); padding: 2px 4px; }
+.log { padding: 4px 12px; }
+.log li { list-style: none; font-size: 12.5px; color: var(--ink2); padding: 7px 0; border-bottom: 1px solid var(--head); }
+.log li:last-child { border-bottom: 0; }
+.log ul { margin: 0; padding: 0; }
+.log time { color: var(--muted); margin-right: 8px; }
+
+/* 按鈕 */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 42px; padding: 0 16px;
+  border-radius: 10px; font-weight: 700; background: var(--surface); border: 1px solid #BFC7D3; color: var(--ink); }
+.btn:active { background: var(--head); }
+.btn.primary { background: var(--btn); border-color: var(--btn); color: #fff; }
+.btn.primary:active { background: var(--btn-press); }
+.btn.block { width: 100%; }
+.btn[disabled] { opacity: .5; }
+
+/* 搜尋 */
+.searchbar { display: flex; gap: 8px; }
+.field { flex: 1; position: relative; }
+.field input { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 38px 0 12px;
+  background: var(--surface); color: var(--ink); }
+.field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(224, 102, 26, .15); }
+.field .clear { position: absolute; right: 4px; top: 4px; width: 36px; height: 36px; color: var(--muted);
+  display: grid; place-items: center; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink2); font-size: 14px; }
+.chip.on { background: var(--soft); border-color: var(--accent); color: var(--soft-ink); font-weight: 700; }
+.list { overflow: hidden; }
+.row { display: flex; width: 100%; text-align: left; align-items: center; gap: 12px; padding: 12px 14px;
+  border-bottom: 1px solid var(--head); }
+.row:last-child { border-bottom: 0; }
+.row:active { background: var(--stripe); }
+.rmain { flex: 1; min-width: 0; }
+.rname { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rsub { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.mini { font-size: 11.5px; padding: 1px 7px; border-radius: 6px; background: var(--head); color: var(--ink2); }
+.rside { text-align: right; flex: none; }
+.rside .num { font-weight: 700; font-size: 15px; }
+.rcount { font-size: 12px; color: var(--ink2); }
+.loadmore { margin-top: 12px; }
+
+/* 設定 */
+.setting { padding: 14px; margin-bottom: 10px; }
+.setting h4 { margin: 0 0 4px; font-size: 15px; }
+.setting p { margin: 0 0 10px; font-size: 13px; color: var(--ink2); }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.switch { width: 50px; height: 30px; border-radius: 15px; background: #C9D0DA; position: relative; flex: none; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+.switch.on { background: var(--btn); }
+.switch.on::after { left: 23px; }
+#intervals { flex-wrap: wrap; overflow: visible; }
+.about { font-size: 12.5px; color: var(--ink2); text-align: center; margin-top: 20px; }
+.about a { color: var(--btn); }
+
+/* 明細頁 */
+.page { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
+.page-bar { position: sticky; top: 0; z-index: 2; height: var(--bar); display: flex; align-items: center; gap: 4px;
+  padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.page-bar h2 { font-size: 17px; margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-head { background: var(--surface); padding: 6px 16px 16px; border-bottom: 1px solid var(--line); }
+.d-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.d-chips .mini { font-size: 12px; font-weight: 700; }
+.d-chips .ko { font-size: 12px; color: var(--muted); }
+.kpis { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; margin: 14px 0 14px; }
+.kpi .v { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi .c { font-size: 12px; color: var(--ink2); }
+.seg { display: flex; gap: 20px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--bg);
+  position: sticky; top: var(--bar); z-index: 1; overflow-x: auto; scrollbar-width: none; }
+.seg button { flex: none; padding: 12px 0 9px; font-weight: 700; color: var(--ink2); border-bottom: 3px solid transparent; }
+.seg button.on { color: var(--ink); border-color: var(--accent); }
+.d-body { padding: 12px 14px 32px; }
+.lrow { display: block; width: 100%; text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--head); }
+.lrow:last-child { border-bottom: 0; }
+.lrow:active { background: var(--stripe); }
+.ltop { display: flex; align-items: baseline; gap: 8px; }
+.lprice { font-size: 17px; font-weight: 700; }
+.lseller { margin-left: auto; font-size: 13px; color: var(--ink2); text-align: right; }
+.lsub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.lstats { font-size: 12.5px; color: var(--ink2); margin-top: 6px; overflow-wrap: anywhere; }
+.hint { font-size: 12.5px; color: var(--ink2); margin: 0 2px 10px; }
+
+/* 走勢圖 */
+.chart-card { padding: 14px 10px 6px; }
+.chart-card h4 { margin: 0 4px 2px; font-size: 15px; }
+.chart-card p { margin: 0 4px 6px; font-size: 12.5px; color: var(--ink2); }
+#chart { display: block; width: 100%; touch-action: pan-y; }
+table.days { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 10px; }
+.days th { font-size: 12px; color: var(--ink2); font-weight: 700; text-align: right; padding: 8px 10px;
+  background: var(--head); }
+.days td { text-align: right; padding: 9px 10px; border-top: 1px solid var(--head); }
+.days th:first-child, .days td:first-child { text-align: left; }
+
+/* 道具說明框（仿遊戲） */
+.tip { background: var(--tip-bg); border: 1px solid var(--tip-line); border-radius: 10px; padding: 14px 16px;
+  color: var(--tip-ink); font-size: 14px; }
+.tip .t-name { color: var(--gold); font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+.tip .t-meta { color: var(--tip-dim); font-size: 12.5px; margin-bottom: 8px; }
+.tip .t-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; }
+.tip .t-stats span { color: var(--tip-dim); }
+.tip .t-stats b { color: var(--tip-ink); }
+.tip .t-pot { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--tip-line); }
+.tip .t-pot h5 { margin: 0 0 4px; font-size: 14px; }
+.tip .t-pot div { font-weight: 700; padding: 1px 0; }
+.tip .t-price { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--tip-line); color: var(--tip-dim);
+  font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }
+.tip .t-price b { color: var(--tip-ink); font-size: 16px; }
+
+/* 底部面板 */
+.scrim { position: fixed; inset: 0; z-index: 40; background: rgba(20, 26, 38, .45); }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; background: var(--surface);
+  border-radius: 16px 16px 0 0; padding: 8px 18px calc(18px + env(safe-area-inset-bottom)); max-height: 85vh;
+  overflow-y: auto; animation: up .18s ease-out; }
+.sheet.dark { background: var(--tip-bg); }
+.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 12px; }
+.sheet.dark .grab { background: var(--tip-line); }
+.sheet h3 { margin: 0 0 4px; font-size: 18px; }
+.sheet .note { font-size: 13px; color: var(--ink2); margin: 0 0 12px; white-space: pre-line; }
+.sheet .err { color: var(--bad); font-size: 13px; min-height: 18px; margin: 4px 2px 0; }
+.sheet .quick { display: flex; gap: 8px; margin-top: 10px; }
+.sheet .quick .chip { flex: 1; }
+.sheet .actions { display: flex; gap: 10px; margin-top: 14px; }
+.sheet .actions .btn { flex: 1; }
+.menu button { display: flex; width: 100%; align-items: center; gap: 12px; padding: 14px 4px; font-size: 16px;
+  border-bottom: 1px solid var(--head); }
+.menu button:last-child { border-bottom: 0; }
+.menu button.danger { color: var(--bad); }
+@keyframes up { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+
+.toast { position: fixed; left: 50%; bottom: calc(var(--nav) + 16px); transform: translateX(-50%); z-index: 50;
+  background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: 86vw;
+  text-align: center; }
+.loading { text-align: center; color: var(--ink2); padding: 28px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="logo" aria-hidden="true">楓</div>
+  <div>
+    <h1>交易所看盤</h1>
+    <div class="status"><i class="dot" id="mdot"></i><span id="mtext">連線中…</span></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="btn-refresh" aria-label="立即刷新"></button>
+</header>
+
+<main>
+  <section id="view-watch">
+    <div class="subline"><span id="next"></span><span id="every"></span></div>
+    <div class="alert" id="alert" hidden role="status">
+      <p id="alert-text"></p><button id="alert-close">知道了</button>
+    </div>
+    <div id="watch-list"></div>
+    <div id="log-wrap" hidden>
+      <div class="section-title">提醒紀錄</div>
+      <div class="card log"><ul id="log"></ul></div>
+    </div>
+  </section>
+
+  <section id="view-search" hidden>
+    <div class="searchbar">
+      <div class="field"><input id="q" type="search" placeholder="打中文或韓文名稱，例如：召喚石" enterkeyhint="search" autocomplete="off"></div>
+      <button class="btn primary" id="qgo">搜尋</button>
+    </div>
+    <div class="chips" id="cats"></div>
+    <div class="subline"><span id="snote"></span></div>
+    <div class="card list" id="results" hidden></div>
+    <button class="btn block loadmore" id="more" hidden>載入更多</button>
+  </section>
+
+  <section id="view-settings" hidden>
+    <div class="card setting">
+      <h4>自動刷新間隔</h4>
+      <p>App 開著的時候，每隔多久自動查一次關注清單。網站大約 3 分鐘才更新一次資料，刷更快也是同一份。</p>
+      <div class="chips" id="intervals"></div>
+    </div>
+    <div class="card setting">
+      <div class="toggle-row">
+        <div><h4>達標時震動</h4><p style="margin:0">最低價跌到目標價以下時震動提醒。</p></div>
+        <button class="switch" id="vib" role="switch" aria-label="達標時震動"></button>
+      </div>
+    </div>
+    <div class="card setting">
+      <h4>中文名稱對照表</h4>
+      <p id="locale-note">下載中…</p>
+      <button class="btn" id="relocale">重新下載</button>
+    </div>
+    <div class="card setting">
+      <h4>關掉 App 之後</h4>
+      <p style="margin:0">手機版只有開著的時候會刷新和提醒。想要關著也收到通知，可以讓電腦版開著，搭配 Discord 通知。</p>
+    </div>
+    <div class="about">資料來源：<a href="https://rebirth-maple.com/zh-tw/market">rebirth-maple.com 交易所</a><br>版本 <span id="ver"></span></div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-tab="watch" class="on"><span id="ic-list"></span>關注<span class="badge" id="badge" hidden></span></button>
+  <button data-tab="search"><span id="ic-search"></span>搜尋</button>
+  <button data-tab="settings"><span id="ic-gear"></span>設定</button>
+</nav>
+
+<div class="page" id="detail" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>// ───────── 交易所看盤（手機版）核心邏輯：格式化、名稱對照、搜尋、素質解讀 ─────────
+// 從電腦版 maple_market_viewer.py 移植，行為保持一致。
+
+const KST_SKEW_MS = 9 * 3600 * 1000;   // 網站把韓國時間當 UTC 存，時間戳記固定快 9 小時
+const MIN_INTERVAL = 3;                // 網站 CDN 約 3 分鐘更新一次
+const REQUEST_GAP = 400;               // 每個請求至少間隔
+const MAX_NAME_QUERIES = 8;
+
+const MAIN_ZH = { WEAPON: "武器", ARMOUR: "防具", ACCESSORY: "飾品", SHIELD: "副武器",
+  CONSUME: "消耗", ETC: "其他", CASH: "商城" };
+const SUB_ZH = { Scroll: "卷軸", Throwing: "飛鏢", Arrow: "箭矢", Bullet: "子彈", Capsule: "膠囊",
+  Cube: "方塊", ProtectCharm: "護身符", Consume: "", Etc: "", Longcoat: "套服", Top: "上衣",
+  Bottom: "褲裙", Helmet: "帽子", Gloves: "手套", Shoes: "鞋子", Cape: "披風", Earring: "耳環",
+  Spear: "槍", Bow: "弓", Crossbow: "弩", Wand: "短杖", Staff: "長杖", Knuckle: "指虎", Gun: "火槍",
+  Claw: "拳套", Dagger: "短劍", PetEquipment: "寵物裝備" };
+const JOB_ZH = { Warrior: "劍士", Magician: "法師", Archer: "弓箭手", Bowman: "弓箭手", Thief: "盜賊",
+  Pirate: "海盜", Beginner: "初心者", Mercedes: "精靈遊俠" };
+const CATEGORIES = [["全部", ""], ["裝備", "EQUIPMENT"], ["消耗", "CONSUME"], ["商城", "CASH"], ["其他", "ETC"]];
+
+function fmtPrice(v) {
+  if (v === null || v === undefined || v === "") return "—";
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.trunc(n).toLocaleString("en-US") : String(v);
+}
+
+function fmtShort(v) {
+  if (v === null || v === undefined) return "—";
+  v = Math.trunc(Number(v));
+  const yi = Math.floor(v / 1e8), r = v % 1e8, wan = Math.floor(r / 1e4), r2 = r % 1e4;
+  const parts = [];
+  if (yi) parts.push(`${yi.toLocaleString("en-US")}億`);
+  if (wan) parts.push(`${wan.toLocaleString("en-US")}萬`);
+  if (r2 || !parts.length) parts.push(r2.toLocaleString("en-US"));
+  return parts.join("");
+}
+
+function withShort(v) {
+  if (v === null || v === undefined) return "—";
+  return fmtPrice(v) + (Number(v) >= 10000 ? `（${fmtShort(v)}）` : "");
+}
+
+function parsePrice(text) {
+  const s = String(text || "").replace(/[\s,，]/g, "");
+  if (!s) return null;
+  const m = s.match(/^(?:(\d+(?:\.\d+)?)億)?(?:(\d+(?:\.\d+)?)萬)?(\d+)?$/);
+  if (!m || (m[1] === undefined && m[2] === undefined && m[3] === undefined)) throw new Error("bad price");
+  return Math.round(Number(m[1] || 0) * 1e8 + Number(m[2] || 0) * 1e4 + Number(m[3] || 0));
+}
+
+function pad2(n) { return String(n).padStart(2, "0"); }
+
+function fmtTs(ms) {
+  const n = Number(ms);
+  if (!Number.isFinite(n) || !n) return "";
+  const d = new Date(n - KST_SKEW_MS);
+  return `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function typeLabel(main, sub) {
+  const m = MAIN_ZH[main || ""] ?? (main || "");
+  if ((sub || "").startsWith("CASH_Equipment_")) sub = sub.slice("CASH_Equipment_".length);
+  const s = SUB_ZH[sub] ?? (sub || "");
+  return s && s.toLowerCase() !== (main || "").toLowerCase() ? `${m}/${s}` : m;
+}
+
+function reqLabel(req) {
+  if (!req) return "";
+  const parts = [];
+  if (req.level) parts.push(`Lv${req.level}`);
+  if (req.jobs && req.jobs.length) parts.push(req.jobs.map(j => JOB_ZH[j] || j).join("、"));
+  return parts.join(" ");
+}
+
+// ───────── 中韓名稱對照 ─────────
+const HANGUL = /[가-힣]/;
+function norm(s) { return String(s || "").replace(/\s+/g, ""); }
+
+// 網站對照表 → 精簡成 [[韓文, 繁中, 簡中], ...]，存手機比較省空間
+function compactLocale(data) {
+  const out = [];
+  for (const [key, v] of Object.entries(data || {})) {
+    if (!v || typeof v !== "object") continue;
+    const ko = v.ko || key;
+    out.push([ko, v.zhTw || v.zhCn || ko, v.zhCn || "", key]);
+  }
+  return out;
+}
+
+class Names {
+  constructor() { this.ready = false; this.byKo = new Map(); this.entries = []; }
+  load(compact) {
+    const byKo = new Map(), entries = [];
+    for (const [ko, zh, cn, key] of compact) {
+      byKo.set(norm(ko), [zh, cn]);
+      if (key && !byKo.has(norm(key))) byKo.set(norm(key), [zh, cn]);
+      entries.push([norm(zh).toLowerCase(), norm(cn).toLowerCase(), zh, ko]);
+    }
+    this.byKo = byKo; this.entries = entries; this.ready = true;
+  }
+  zh(ko) { const v = this.byKo.get(norm(ko)); return v ? v[0] : (ko || ""); }
+  matches(ko, text) {
+    const t = norm(text).toLowerCase();
+    if (HANGUL.test(t)) return norm(ko).includes(t);
+    const v = this.byKo.get(norm(ko));
+    if (!v) return false;
+    return norm(v[0]).toLowerCase().includes(t) || norm(v[1]).toLowerCase().includes(t);
+  }
+  search(text, limit = 40) {
+    const t = norm(text).toLowerCase();
+    if (!t) return [];
+    const isKo = HANGUL.test(t), hits = [], seen = new Set();
+    for (const [nzh, ncn, zh, ko] of this.entries) {
+      const hay = isKo ? [norm(ko)] : [nzh, ncn];
+      let best = null;
+      for (const h of hay) {
+        if (h && h.includes(t)) {
+          const score = [h === t ? 0 : h.startsWith(t) ? 1 : 2, h.length];
+          if (!best || score[0] < best[0] || (score[0] === best[0] && score[1] < best[1])) best = score;
+        }
+      }
+      if (best && !seen.has(norm(ko))) { seen.add(norm(ko)); hits.push([best, zh, ko]); }
+    }
+    hits.sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
+    return hits.slice(0, limit).map(h => [h[1], h[2]]);
+  }
+}
+
+// API 只認韓文名稱（子字串比對）：中文先找候選韓文名，查完再用中文過濾一次
+async function searchItems(api, names, text, category) {
+  text = text.trim();
+  if (HANGUL.test(text)) {
+    const data = await api.grouped({ itemName: text, category, size: 100 });
+    const items = data.items || [];
+    return [items, `找到 ${items.length} 筆` + (data.hasNext ? "（太多了，只列前 100 筆）" : "")];
+  }
+  const cands = names.search(text);
+  if (!cands.length) return [[], `中文對照表裡找不到「${text}」`];
+  const queried = [], results = new Map();
+  let truncated = false;
+  for (const [, ko] of cands) {
+    if (queried.some(q => ko.includes(q))) continue;
+    if (queried.length >= MAX_NAME_QUERIES) { truncated = true; break; }
+    queried.push(ko);
+    const data = await api.grouped({ itemName: ko, category, size: 100 });
+    for (const it of data.items || []) {
+      if (names.matches(it.itemName, text) && !results.has(it.itemCode)) results.set(it.itemCode, it);
+    }
+  }
+  const items = [...results.values()].sort((a, b) =>
+    names.zh(a.itemName).length - names.zh(b.itemName).length || (b.onSaleCount || 0) - (a.onSaleCount || 0));
+  let note = `找到 ${items.length} 筆正在賣的物品`;
+  if (truncated) note += "（符合的名稱太多，打完整一點會更準）";
+  return [items, note];
+}
+
+// ───────── 裝備素質解讀（代號取自網站前端，2026-11 版） ─────────
+const STAT_ZH = { b1: "STR", b2: "DEX", b3: "INT", b4: "LUK", b5: "名聲", c1: "攻擊力", c2: "魔法攻擊力",
+  c3: "物理防禦力", c4: "魔法防禦力", c6: "命中率", c7: "迴避率", c8: "HP", c9: "MP", c10: "移動速度",
+  c11: "跳躍力", c12: "攻擊速度", c13: "擊退", c15: "爆擊率", c16: "攻速", r1: "冰冷耐性", r2: "火焰耐性",
+  r3: "閃電耐性", r4: "毒耐性", r5: "神聖耐性" };
+const STAT_SHORT = { c1: "攻擊", c2: "魔攻", c3: "物防", c4: "魔防", c6: "命中", c7: "迴避", c10: "移速",
+  c11: "跳躍", c13: "擊退", c15: "爆擊", c16: "攻速", r1: "冰抗", r2: "火抗", r3: "雷抗", r4: "毒抗", r5: "聖抗" };
+const POT_STAT_ZH = { c3: "物理防禦力", c8: "最大HP", c9: "最大MP" };
+const STAT_ALIAS = { c5: "c4", c14: "c13" };
+const STAT_ORDER = ["b1", "b2", "b3", "b4", "b5", "c1", "c2", "c8", "c9", "c3", "c4", "c6", "c7", "c10", "c11",
+  "c12", "c16", "c15", "r1", "r2", "r3", "r4", "r5", "c13"];
+const ALL_STAT_KEYS = ["b1", "b2", "b3", "b4"];
+const PCT_UNIT = new Set(["c15"]), STAGE_UNIT = new Set(["c16"]);
+const META_KEYS = new Set(["e1", "e2", "e3", "e4", "e5"]);
+const HIDDEN_KEYS = new Set(["c12", "g1", "g2", "m1", "m2"]);
+const POT_LINE_ZH = { x1: "BOSS 傷害+{v}%", x2: "吸收傷害的 {v}% 為 HP", x3: "吸收傷害的 {v}% 為 MP",
+  x4v: "攻擊時無視怪物 {v}% 的防禦率", x4: "無視怪物 {v}% 防禦力", x5: "受到的 HP・MP 回復效果+{v}%",
+  x6: "楓幣掉落率+{v}%", x7: "道具掉落率+{v}%", x8: "PK 擊退耐性+{v}%", x9: "PK 異常狀態持續時間-{v}%",
+  x10: "無視 PK 冰凍", x11: "攻擊時造成致命傷 +20%" };
+const POT_GRADE_ZH = { 0: "無", 1: "特殊", 2: "稀有", 3: "罕見" };
+const EQUIP_MAINS = new Set(["WEAPON", "ARMOUR", "ARMOR", "ACCESSORY", "SHIELD", "EQUIPMENT"]);
+
+function jsonish(v) {
+  if (typeof v === "string") {
+    const s = v.startsWith("__json__:") ? v.slice(9) : v;
+    if (s[0] === "{" || s[0] === "[") { try { return JSON.parse(s); } catch (e) { return v; } }
+  }
+  return v;
+}
+function num(v) { const n = Number(v); return v !== "" && v !== null && Number.isFinite(n) ? n : v; }
+function signed(v) { const n = num(v); return typeof n === "number" && n < 0 ? `${n}` : `+${n}`; }
+function normKeys(d) {
+  const out = {};
+  for (const [k, v] of Object.entries(d || {})) {
+    const k0 = String(k).toLowerCase(), k2 = STAT_ALIAS[k0] || k0;
+    if (k2 !== k0 && k2 in out) continue;
+    out[k2] = v;
+  }
+  return out;
+}
+function attSpeed(v) {
+  const s = Number(v);
+  if (v === "" || v === null || v === undefined || !Number.isFinite(s) || s <= 0) return null;
+  return s <= 2 ? "最快" : s === 3 ? "非常快" : s === 4 ? "快" : s <= 6 ? "普通" : s <= 8 ? "慢" : "非常慢";
+}
+function statChip(code, v, short) {
+  const unit = PCT_UNIT.has(code) ? "%" : STAGE_UNIT.has(code) ? "等級" : "";
+  const label = (short && STAT_SHORT[code]) || STAT_ZH[code] || code;
+  return `${label}${signed(v)}${unit}`;
+}
+function potParts(codes, isRate, variant, short) {
+  const d = normKeys(jsonish(codes) || {});
+  if (typeof d !== "object") return null;
+  const parts = [], unit = isRate ? "%" : "";
+  const allstat = ALL_STAT_KEYS.every(k => k in d && num(d[k]) === num(d.b1));
+  if (allstat) parts.push(`全屬性${signed(d.b1)}${unit}`);
+  for (const [k, v] of Object.entries(d)) {
+    if (allstat && ALL_STAT_KEYS.includes(k)) continue;
+    const tpl = (variant && POT_LINE_ZH[k + "v"]) || POT_LINE_ZH[k];
+    if (tpl) { parts.push(tpl.replace("{v}", String(num(v)))); continue; }
+    if (!(k in STAT_ZH)) return null;
+    if (isRate) parts.push(`${(short && STAT_SHORT[k]) || POT_STAT_ZH[k] || STAT_ZH[k]}${signed(v)}%`);
+    else if (POT_STAT_ZH[k] && !short) parts.push(`${POT_STAT_ZH[k]}${signed(v)}`);
+    else parts.push(statChip(k, v, short));
+  }
+  return parts;
+}
+function potentialLineText(line, short) {
+  line = jsonish(line);
+  if (!line || typeof line !== "object") return String(line ?? "");
+  const variant = String(line.gv ?? "") === "1", out = [];
+  for (const [key, isRate] of [["go", false], ["gr", true], ["ge", true]]) {
+    if (line[key]) {
+      const p = potParts(line[key], isRate, variant, short);
+      if (p === null) return line.text || "";   // 網站沒翻的新代號 → 用原文
+      out.push(...p);
+    }
+  }
+  return out.length ? out.join("、") : (line.text || "");
+}
+function decodeOption(opt) {
+  opt = jsonish(opt);
+  if (!opt || typeof opt !== "object" || !Object.keys(opt).length) return null;
+  const n = normKeys(opt), stats = [], seen = new Set();
+  for (const k of [...STAT_ORDER, ...Object.keys(n).filter(k => !STAT_ORDER.includes(k))]) {
+    if (seen.has(k) || !(k in n) || META_KEYS.has(k) || HIDDEN_KEYS.has(k)) continue;
+    seen.add(k);
+    if (n[k] !== null && n[k] !== "") stats.push([k, n[k]]);
+  }
+  const asInt = v => { const x = num(v); return typeof x === "number" ? Math.trunc(x) : null; };
+  let gems = jsonish(n.m1);
+  gems = gems && typeof gems === "object" ? Object.keys(gems).length : (asInt(gems) || 0);
+  let lines = jsonish(n.g2) || {};
+  lines = Array.isArray(lines) ? lines : (typeof lines === "object"
+    ? Object.keys(lines).sort((a, b) => Number(a) - Number(b)).map(k => lines[k]) : []);
+  const grade = asInt(n.g1);
+  return { stats, upgrade: n.e3 !== undefined && n.e3 !== "" ? asInt(n.e3) : null, enhance: asInt(n.e1) || 0,
+    charge: asInt(n.e4) || 0, refined: asInt(n.e5) === 1, gems,
+    attSpeed: n.c12 !== undefined && n.c12 !== "" ? attSpeed(n.c12) : null,
+    potGrade: grade || null, potLines: lines };
+}
+function optionSummary(opt) {
+  const d = decodeOption(opt);
+  if (!d) return "";
+  const segs = [d.stats.map(([k, v]) => statChip(k, v, true)).join(" ")];
+  const meta = [];
+  if (d.upgrade !== null) meta.push(`升級${d.upgrade}`);
+  if (d.enhance) meta.push(`強化+${d.enhance}`);
+  if (d.gems) meta.push(`寶石${d.gems}`);
+  if (d.refined) meta.push("加工");
+  if (meta.length) segs.push(meta.join(" "));
+  if (d.potLines.length) {
+    const g = d.potGrade ? (POT_GRADE_ZH[d.potGrade] || "") : "";
+    segs.push(`潛能[${g}] ` + d.potLines.map(l => potentialLineText(l, true)).join("／"));
+  }
+  return segs.filter(Boolean).join("｜");
+}
+function optionMeta(d) {
+  const meta = [];
+  if (d.upgrade !== null) meta.push(`可升級次數 ${d.upgrade}`);
+  if (d.enhance) meta.push(`強化 +${d.enhance}`);
+  if (d.gems) meta.push(`強化寶石 ${d.gems} 顆`);
+  if (d.refined) meta.push("加工完成");
+  if (d.charge) meta.push(`充填 ${d.charge}`);
+  if (d.attSpeed) meta.push(`攻速 ${d.attSpeed}`);
+  return meta;
+}
+
+function niceTicks(lo, hi, n = 3) {
+  const span = Math.max(hi - lo, 1), raw = span / n, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+  const ticks = [];
+  for (let v = Math.floor(lo / step) * step; v < hi + step * 0.999; v += step) ticks.push(v);
+  return ticks;
+}
+
+if (typeof module !== "undefined") {
+  module.exports = { fmtPrice, fmtShort, withShort, parsePrice, fmtTs, typeLabel, reqLabel, norm, HANGUL,
+    compactLocale, Names, searchItems, decodeOption, optionSummary, optionMeta, potentialLineText, statChip,
+    niceTicks, STAT_ZH, PCT_UNIT, STAGE_UNIT, POT_GRADE_ZH, EQUIP_MAINS, CATEGORIES, signed };
+}
+
+// ───────── 交易所看盤（手機版）介面 ─────────
+// 這個頁面由 App 以 https://rebirth-maple.com/app/ 為網址載入，所以可以直接讀網站自己的 API。
+
+const APP_VERSION = "dev";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+};
+const ICON = {
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
+};
+
+// ───────── API（同網域直接讀，所有請求排隊、間隔 REQUEST_GAP） ─────────
+class ApiError extends Error {}
+class Api {
+  constructor() { this.chain = Promise.resolve(); this.last = 0; }
+  queue(fn) {
+    const p = this.chain.then(async () => {
+      const wait = REQUEST_GAP - (Date.now() - this.last);
+      if (wait > 0) await sleep(wait);
+      try { return await fn(); } finally { this.last = Date.now(); }
+    });
+    this.chain = p.catch(() => {});
+    return p;
+  }
+  async raw(path) {
+    let r;
+    try { r = await fetch(path, { headers: { Accept: "application/json, text/plain, */*" }, cache: "no-store" }); }
+    catch (e) { throw new ApiError("連不上網路，請檢查手機連線"); }
+    if (r.status === 403 || r.status === 503) throw new ApiError(`網站暫時擋住了（HTTP ${r.status}），晚點再試`);
+    if (r.status === 429) throw new ApiError("刷新太頻繁了，請把刷新間隔調長");
+    if (!r.ok) throw new ApiError(`網站回應錯誤（HTTP ${r.status}）`);
+    try { return await r.json(); } catch (e) { throw new ApiError("網站回傳的格式看不懂，可能改版了"); }
+  }
+  get(path, params) {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(params || {})) if (v !== null && v !== undefined && v !== "") q.append(k, v);
+    const url = path + (q.toString() ? "?" + q : "");
+    return this.queue(async () => {
+      const j = await this.raw(url);
+      if (j.code !== "SUCCESS") throw new ApiError(`網站回傳錯誤：${j.message}`);
+      return j.data || {};
+    });
+  }
+  status() { return this.get("/api/marketplace/status"); }
+  grouped({ itemName, category, cursor, size = 50 } = {}) {
+    return this.get("/api/marketplace/items/grouped", { itemCategory: category, itemName, cursor, size });
+  }
+  groupOptions(code, main, sub, size = 50) {
+    return this.get("/api/marketplace/items/grouped/options", { itemCode: code, itemMainType: main, itemSubType: sub, size });
+  }
+  listings(code, main, sub, size = 20) {
+    return this.get("/api/marketplace/items/itemOption",
+      { itemCode: code, itemMainType: main, itemSubType: sub, status: "LISTED", sort: "PRICE_ASC", size });
+  }
+  timeseries(code, main, sub, days = 7) {
+    return this.get("/api/marketplace/items/stats/timeseries", { itemCode: code, itemMainType: main, itemSubType: sub, days });
+  }
+  nameLocale() { return this.queue(() => this.raw("/gameinfo/name-locale.json")); }
+}
+
+const api = new Api(), names = new Names();
+const S = {
+  watch: store.get("mmv.watch", []),   // [{code, main, sub, ko, zh, target, last}]
+  set: Object.assign({ interval: 5, vibrate: true }, store.get("mmv.settings", {})),
+  log: store.get("mmv.log", []),
+  rt: {},                              // 執行期狀態：上架數、賣家、變動、提醒過的價格…
+  tab: "watch", nextAt: 0, refreshing: false, timer: null, due: false, alertMsg: "",
+  search: { cat: "", cursor: null, mode: "browse", items: [], note: "讀取中…", busy: false, token: 0 },
+  detail: null, sheet: null, localeAt: 0, localeErr: "",
+};
+const saveWatch = () => store.set("mmv.watch", S.watch);
+const saveSet = () => store.set("mmv.settings", S.set);
+const findWatch = code => S.watch.find(w => w.code === code);
+
+function toast(text) {
+  const t = $("#toast");
+  t.textContent = text; t.hidden = false;
+  clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2200);
+}
+
+// ───────── 分頁 ─────────
+function showTab(tab) {
+  S.tab = tab;
+  for (const v of ["watch", "search", "settings"]) $(`#view-${v}`).hidden = v !== tab;
+  document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  window.scrollTo(0, 0);
+  if (tab === "search" && !S.search.items.length && !S.search.busy) runSearch();
+  if (tab === "settings") renderSettings();
+}
+
+// ───────── 交易所狀態 ─────────
+function setMarket(data, err) {
+  const dot = $("#mdot"), txt = $("#mtext");
+  if (err) { dot.className = "dot bad"; txt.textContent = "連不上交易所"; return; }
+  if (data && data.closed) {
+    const ro = data.reopenAt;
+    const when = /^\d+$/.test(String(ro || "")) ? fmtTs(ro) : (ro || "未定");
+    dot.className = "dot bad"; txt.textContent = `維護中，預計 ${when} 開放`;
+  } else { dot.className = "dot ok"; txt.textContent = "交易所營業中"; }
+}
+
+// ───────── 關注清單 ─────────
+function cardHtml(w) {
+  const rt = S.rt[w.code] || {};
+  const hit = w.last != null && w.target && w.last <= w.target;
+  const none = w.last == null && rt.checked;
+  const price = w.last != null ? fmtPrice(w.last) : (rt.checked ? "目前沒人賣" : "讀取中…");
+  const meta = [];
+  if (w.target) meta.push(`目標 <b class="num">${fmtPrice(w.target)}</b>`);
+  if (rt.count != null) meta.push(`上架 <b class="num">${fmtPrice(rt.count)}${rt.more ? "+" : ""}</b>`);
+  if (rt.seller) meta.push(`最便宜那筆：${esc(rt.seller)} ×${esc(rt.qty)}`);
+  if (rt.err) meta.push(`<span style="color:var(--bad)">${esc(rt.err)}</span>`);
+  return `<article class="card wcard${hit ? " hit" : ""}${none ? " none-sell" : ""}" data-code="${esc(w.code)}" tabindex="0">
+    <div class="wtop"><h3>${esc(w.zh || w.ko)}</h3>${hit ? '<span class="tag hit">達標</span>' : ""}
+      <button class="more" data-act="more" aria-label="更多動作">${ICON.more}</button></div>
+    <div class="wprice"><span class="big num">${price}</span>${w.last >= 10000 ? `<span class="short">${fmtShort(w.last)}</span>` : ""}${rt.change ? `<span class="chg ${rt.dir}">${esc(rt.change)}</span>` : ""}</div>
+    ${meta.length ? `<div class="wmeta">${meta.map(m => `<span>${m}</span>`).join("")}</div>` : ""}
+    ${rt.stats ? `<div class="wstats">${esc(rt.stats)}</div>` : ""}
+  </article>`;
+}
+
+function renderWatch() {
+  const badge = $("#badge");
+  badge.hidden = !S.watch.length; badge.textContent = S.watch.length;
+  $("#watch-list").innerHTML = S.watch.length ? S.watch.map(cardHtml).join("")
+    : `<div class="empty card"><strong>還沒有關注的物品</strong>到「搜尋」找到想買的東西，點進去按「加入關注」，這裡就會幫你盯著最低價。</div>`;
+}
+
+function renderAlert() {
+  $("#alert").hidden = !S.alertMsg;
+  $("#alert-text").textContent = S.alertMsg;
+}
+
+function renderLog() {
+  $("#log-wrap").hidden = !S.log.length;
+  $("#log").innerHTML = S.log.map(l => {
+    const d = new Date(l.t);
+    return `<li><time>${pad2(d.getMonth() + 1)}/${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}</time>${esc(l.msg)}</li>`;
+  }).join("");
+}
+
+function tickSubline() {
+  if (S.tab !== "watch") return;
+  if (S.refreshing) { $("#next").textContent = "刷新中…"; return; }
+  const left = Math.max(0, Math.round((S.nextAt - Date.now()) / 1000));
+  $("#next").textContent = S.nextAt ? `下次刷新 ${Math.floor(left / 60)}:${pad2(left % 60)}` : "";
+  $("#every").textContent = `每 ${S.set.interval} 分鐘自動刷新`;
+}
+
+function setRefreshing(on) {
+  S.refreshing = on;
+  $("#btn-refresh").classList.toggle("spin", on);
+  tickSubline();
+}
+
+function scheduleNext() {
+  clearTimeout(S.timer);
+  const mins = Math.max(MIN_INTERVAL, Number(S.set.interval) || 5);
+  S.nextAt = Date.now() + mins * 60000;
+  S.timer = setTimeout(() => {
+    if (document.visibilityState === "visible") refreshAll(); else S.due = true;
+  }, mins * 60000);
+}
+
+async function refreshAll() {
+  if (S.refreshing) return;
+  setRefreshing(true);
+  try {
+    try { setMarket(await api.status()); } catch (e) { setMarket(null, e.message); }
+    for (const w of [...S.watch]) {
+      const rt = S.rt[w.code] || (S.rt[w.code] = {});
+      try {
+        const lst = await api.listings(w.code, w.main, w.sub, 5);
+        const cheapest = (lst.items || [])[0] || null;
+        let count = null, more = false;
+        try {
+          const g = await api.groupOptions(w.code, w.main, w.sub, 50);
+          count = (g.items || []).reduce((s, i) => s + (Number(i.onSaleCount) || 0), 0);
+          more = !!g.hasNext;
+        } catch (e) { /* 上架數拿不到不影響最低價 */ }
+        applyResult(w, cheapest, count, more);
+        rt.err = "";
+      } catch (e) { rt.err = e.message; }
+      renderWatch();
+    }
+    saveWatch();
+  } finally {
+    setRefreshing(false);
+    scheduleNext();
+  }
+}
+
+function applyResult(w, cheapest, count, more) {
+  const rt = S.rt[w.code] || (S.rt[w.code] = {});
+  rt.checked = true; rt.count = count; rt.more = more;
+  const nw = cheapest && cheapest.price != null ? Math.trunc(Number(cheapest.price)) : null;
+  const old = w.last;
+  if (nw != null && old != null && nw !== old) {
+    const d = nw - old;
+    rt.change = `${d > 0 ? "▲" : "▼"} ${Math.abs(d).toLocaleString("en-US")}`;
+    rt.dir = d > 0 ? "up" : "down";
+  } else if (nw != null && old != null) { rt.change = "持平"; rt.dir = "flat"; }
+  else rt.change = "";
+  rt.qty = cheapest ? (cheapest.quantity ?? "") : "";
+  rt.seller = cheapest ? (cheapest.sellerName || "") : "";
+  rt.stats = cheapest ? optionSummary(cheapest.extra) : "";
+  w.last = nw;
+  checkAlert(w);
+}
+
+function checkAlert(w) {
+  const rt = S.rt[w.code] || (S.rt[w.code] = {});
+  const p = w.last, t = w.target;
+  if (p == null || !t || p > t) { delete rt.alerted; return; }
+  if (rt.alerted != null && p >= rt.alerted) return;   // 同一個價位只提醒一次
+  rt.alerted = p;
+  const msg = `${w.zh} 最低 ${withShort(p)}，已經低於目標 ${fmtPrice(t)}`
+    + (rt.seller ? `（${rt.seller} ×${rt.qty}）` : "") + (rt.stats ? `｜${rt.stats}` : "");
+  S.alertMsg = msg; renderAlert();
+  S.log.unshift({ t: Date.now(), msg }); S.log = S.log.slice(0, 30);
+  store.set("mmv.log", S.log); renderLog();
+  if (S.set.vibrate && navigator.vibrate) { try { navigator.vibrate([180, 80, 180]); } catch (e) { /* 不支援就算了 */ } }
+}
+
+function watchMenu(code) {
+  const w = findWatch(code);
+  if (!w) return;
+  openSheet(`<h3>${esc(w.zh)}</h3><div class="menu">
+    <button data-m="detail">看明細</button><button data-m="target">設定目標價</button>
+    <button data-m="remove" class="danger">從關注清單移除</button></div>`, {
+    onMount(sh) {
+      sh.addEventListener("click", e => {
+        const m = e.target.closest("[data-m]")?.dataset.m;
+        if (m === "detail") { closeSheet(); openDetail({ itemCode: w.code, itemMainType: w.main, itemSubType: w.sub, itemName: w.ko }); }
+        if (m === "target") editTarget(w);
+        if (m === "remove") confirmRemove(w);
+      });
+    },
+  });
+}
+
+function confirmRemove(w) {
+  openSheet(`<h3>把「${esc(w.zh)}」移出關注清單？</h3><p class="note">之後想再看，可以從搜尋重新加入。</p>
+    <div class="actions"><button class="btn" data-a="no">取消</button><button class="btn primary" data-a="yes">移除</button></div>`, {
+    onMount(sh) {
+      sh.querySelector('[data-a="no"]').onclick = closeSheet;
+      sh.querySelector('[data-a="yes"]').onclick = () => {
+        S.watch = S.watch.filter(x => x.code !== w.code); delete S.rt[w.code];
+        saveWatch(); renderWatch(); closeSheet(); toast("已移出關注清單");
+      };
+    },
+  });
+}
+
+function askPrice(name, current, initial, onOk) {
+  openSheet(`<h3>${esc(name)} 的目標價</h3>
+    <p class="note">${current != null ? `目前最低 ${esc(withShort(current))}\n` : ""}最低價跌到這個價格以下就提醒你。留空＝只看不提醒。</p>
+    <div class="field"><input id="pin" inputmode="decimal" autocomplete="off" placeholder="例如 123456、5000萬、2.5億" value="${esc(initial || "")}"></div>
+    <div class="quick"><button class="chip" data-add="萬">加「萬」</button><button class="chip" data-add="億">加「億」</button><button class="chip" data-clear="1">清除</button></div>
+    <div class="err" id="perr"></div>
+    <div class="actions"><button class="btn" data-a="no">取消</button><button class="btn primary" data-a="ok">確定</button></div>`, {
+    onMount(sh) {
+      const inp = sh.querySelector("#pin"), err = sh.querySelector("#perr");
+      const ok = () => {
+        let v;
+        try { v = parsePrice(inp.value); } catch (e) { err.textContent = "看不懂這個金額，請打像 123456、5000萬、2.5億 這樣"; return; }
+        closeSheet(); onOk(v);
+      };
+      sh.querySelector('[data-a="no"]').onclick = closeSheet;
+      sh.querySelector('[data-a="ok"]').onclick = ok;
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") ok(); });
+      sh.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { inp.value += b.dataset.add; inp.focus(); });
+      sh.querySelector("[data-clear]").onclick = () => { inp.value = ""; err.textContent = ""; inp.focus(); };
+      setTimeout(() => inp.focus(), 60);
+    },
+  });
+}
+
+function editTarget(w) {
+  askPrice(w.zh, w.last, w.target ? fmtPrice(w.target) : "", v => {
+    w.target = v;
+    if (S.rt[w.code]) delete S.rt[w.code].alerted;
+    saveWatch(); renderWatch(); checkAlert(w);
+    toast(v ? `目標價設為 ${fmtPrice(v)}` : "已取消提醒");
+  });
+}
+
+function addWatch(item) {
+  const code = item.itemCode;
+  if (!code) return;
+  const existing = findWatch(code);
+  if (existing) { editTarget(existing); return; }
+  const zh = names.zh(item.itemName);
+  askPrice(zh, item.minPrice ?? null, "", v => {
+    S.watch.push({ code, main: item.itemMainType, sub: item.itemSubType, ko: item.itemName, zh, target: v, last: null });
+    saveWatch(); renderWatch(); toast("已加入關注清單");
+    if (S.detail) renderDetailHead();
+    refreshAll();
+  });
+}
+
+// ───────── 搜尋／瀏覽 ─────────
+function rowHtml(it) {
+  const chips = [typeLabel(it.itemMainType, it.itemSubType), reqLabel(it.itemRequirement)].filter(Boolean);
+  return `<button class="row" data-code="${esc(it.itemCode)}">
+    <div class="rmain"><div class="rname">${esc(names.zh(it.itemName))}</div>
+      <div class="rsub">${chips.map(c => `<span class="mini">${esc(c)}</span>`).join("")}</div></div>
+    <div class="rside"><div class="num">${fmtPrice(it.minPrice)}</div><div class="rcount">上架 ${fmtPrice(it.onSaleCount)}</div></div>
+  </button>`;
+}
+
+function renderSearch() {
+  const s = S.search;
+  $("#snote").textContent = s.note;
+  $("#results").hidden = !s.items.length;
+  $("#results").innerHTML = s.items.map(rowHtml).join("");
+  $("#more").hidden = !(s.mode === "browse" && s.cursor);
+  $("#more").disabled = s.busy;
+  document.querySelectorAll("#cats .chip").forEach(c => c.classList.toggle("on", c.dataset.cat === s.cat));
+}
+
+async function runSearch(append = false) {
+  const s = S.search, text = $("#q").value.trim();
+  if (append && s.busy) return;
+  const token = ++s.token;            // 新的搜尋蓋掉還沒回來的舊搜尋
+  const stale = () => token !== s.token;
+  s.busy = true;
+  try {
+    if (!text) {
+      s.mode = "browse";
+      if (!append) { s.cursor = null; s.note = "讀取最新上架…"; renderSearch(); }
+      const data = await api.grouped({ category: s.cat || null, cursor: append ? s.cursor : null, size: 50 });
+      if (stale()) return;
+      const items = data.items || [];
+      s.items = append ? [...s.items, ...items.filter(i => !s.items.some(x => x.itemCode === i.itemCode))] : items;
+      s.cursor = data.hasNext ? data.nextCursor : null;
+      const label = CATEGORIES.find(c => c[1] === s.cat)?.[0] || "全部";
+      s.note = `最新上架（${label}）`;
+    } else {
+      s.mode = "search";
+      if (!names.ready && !HANGUL.test(text)) {
+        s.note = "中文對照表還在下載，等一下再搜尋，或先用韓文名稱";
+      } else {
+        s.note = "搜尋中…"; renderSearch();
+        const [items, note] = await searchItems(api, names, text, s.cat || null);
+        if (stale()) return;
+        s.items = items; s.note = note;
+      }
+    }
+  } catch (e) { if (!stale()) s.note = `讀取失敗：${e.message}`; }
+  finally { if (!stale()) { s.busy = false; renderSearch(); } }
+}
+
+// ───────── 明細頁 ─────────
+function openDetail(item) {
+  const equip = EQUIP_MAINS.has(String(item.itemMainType || "").toUpperCase());
+  S.detail = { item, equip, tab: "list", rows: null, groups: null, points: null, err: "", zh: names.zh(item.itemName) };
+  const d = S.detail, page = $("#detail");
+  page.innerHTML = `<div class="page-bar">
+      <button class="icon-btn" data-act="back" aria-label="返回">${ICON.back}</button>
+      <h2>${esc(d.zh)}</h2>
+      <button class="icon-btn" data-act="reload" aria-label="重新整理">${ICON.refresh}</button></div>
+    <div class="d-head" id="d-head"></div>
+    <div class="seg" id="d-seg"></div>
+    <div class="d-body" id="d-body"><div class="loading">讀取中…</div></div>`;
+  page.hidden = false; page.scrollTop = 0;
+  renderDetailHead(); renderDetailSeg(); loadDetail();
+}
+
+function closeDetail() { S.detail = null; $("#detail").hidden = true; $("#detail").innerHTML = ""; renderWatch(); }
+
+function renderDetailHead() {
+  const d = S.detail;
+  if (!d) return;
+  const it = d.item, chips = [typeLabel(it.itemMainType, it.itemSubType), reqLabel(it.itemRequirement)].filter(Boolean);
+  const meds = (d.points || []).map(p => p.medianPrice).filter(v => v != null);
+  let count = it.onSaleCount;
+  if (d.groups && !d.groups.hasNext) count = (d.groups.items || []).reduce((s, g) => s + (Number(g.onSaleCount) || 0), 0);
+  const low = d.rows ? (d.rows.length ? fmtPrice(d.rows[0].price) : "沒人賣") : "—";
+  const watched = findWatch(it.itemCode);
+  $("#d-head").innerHTML = `<div class="d-chips">${chips.map(c => `<span class="mini">${esc(c)}</span>`).join("")}<span class="ko">${esc(it.itemName)}</span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="v num">${low}</div><div class="c">目前最低價</div></div>
+      <div class="kpi"><div class="v num">${count != null ? fmtPrice(count) : "—"}</div><div class="c">上架數</div></div>
+      <div class="kpi"><div class="v num">${meds.length ? fmtPrice(meds[meds.length - 1]) : "—"}</div><div class="c">最新中位價</div></div>
+    </div>
+    <button class="btn ${watched ? "" : "primary"} block" data-act="watch">${watched ? `已關注，目標價 ${watched.target ? fmtPrice(watched.target) : "未設定"}（點這裡修改）` : "加入關注"}</button>`;
+}
+
+function renderDetailSeg() {
+  const d = S.detail;
+  const tabs = [["list", "最便宜的掛單"], ...(d.equip ? [["groups", "依素質分組比價"]] : []), ["chart", "近 7 天走勢"]];
+  $("#d-seg").innerHTML = tabs.map(([k, t]) => `<button data-seg="${k}" class="${d.tab === k ? "on" : ""}">${t}</button>`).join("");
+}
+
+async function loadDetail() {
+  const d = S.detail;
+  if (!d) return;
+  const { itemCode: c, itemMainType: m, itemSubType: s } = d.item;
+  d.err = "";
+  try {
+    const [lst, ts, groups] = await Promise.all([
+      api.listings(c, m, s, d.equip ? 50 : 30),
+      api.timeseries(c, m, s, 7).catch(() => ({})),
+      api.groupOptions(c, m, s, 100).catch(() => null),
+    ]);
+    if (S.detail !== d) return;
+    d.rows = lst.items || [];
+    if (!d.equip && d.rows.some(r => r.extra)) d.equip = true;   // 類型判斷不到、但其實有素質
+    d.groups = groups; d.points = ts.points || [];
+  } catch (e) { if (S.detail === d) d.err = e.message; }
+  if (S.detail === d) { renderDetailHead(); renderDetailSeg(); renderDetailBody(); }
+}
+
+function renderDetailBody() {
+  const d = S.detail, body = $("#d-body");
+  if (!d) return;
+  if (d.err) { body.innerHTML = `<div class="empty card"><strong>讀取失敗</strong>${esc(d.err)}</div>`; return; }
+  if (!d.rows) { body.innerHTML = `<div class="loading">讀取中…</div>`; return; }
+  if (d.tab === "list") {
+    if (!d.rows.length) { body.innerHTML = `<div class="empty card"><strong>目前沒有人在賣</strong>加入關注後，有人上架就會在清單裡看到。</div>`; return; }
+    body.innerHTML = (d.equip ? `<p class="hint">點任一筆可以看完整素質。</p>` : "") + `<div class="card">${d.rows.map((r, i) => `
+      <button class="lrow" data-row="${i}">
+        <div class="ltop"><span class="lprice num">${fmtPrice(r.price)}</span>${r.price >= 10000 ? `<span class="short">${fmtShort(r.price)}</span>` : ""}
+          <span class="lseller">${esc(r.sellerName || "")}${d.equip ? "" : ` ×${esc(r.quantity ?? "")}`}</span></div>
+        <div class="lsub">上架 ${fmtTs(r.createdAt)}　到期 ${esc(r.expiresDate || "")}</div>
+        ${d.equip && r.extra ? `<div class="lstats">${esc(optionSummary(r.extra))}</div>` : ""}
+      </button>`).join("")}</div>`;
+  } else if (d.tab === "groups") {
+    const g = [...((d.groups && d.groups.items) || [])].sort((a, b) => (a.minPrice ?? Infinity) - (b.minPrice ?? Infinity));
+    if (!g.length) { body.innerHTML = `<div class="empty card"><strong>沒有素質分組資料</strong></div>`; return; }
+    body.innerHTML = `<p class="hint">同一件裝備依素質分開比價，點一組看完整素質${d.groups.hasNext ? "（只列前 100 種）" : ""}。</p><div class="card">${g.map((x, i) => `
+      <button class="lrow" data-group="${i}">
+        <div class="ltop"><span class="lprice num">${fmtPrice(x.minPrice)}</span><span class="short">起</span>
+          <span class="lseller">上架 ${fmtPrice(x.onSaleCount)}</span></div>
+        <div class="lstats">${esc(optionSummary(x.itemOption) || "（沒有素質資料）")}</div>
+      </button>`).join("")}</div>`;
+    d.sortedGroups = g;
+  } else {
+    const pts = (d.points || []).filter(p => p.medianPrice != null);
+    body.innerHTML = `<div class="card chart-card"><h4>每天所有掛單的中位價${d.equip ? "（不分素質）" : ""}</h4>
+      <p>用中位數而不是平均，才不會被亂掛的天價拉高。按住圖表左右滑可以看每天的數字。</p>
+      <svg id="chart" height="210"></svg>
+      <table class="days num"><thead><tr><th>日期</th><th>中位價</th><th>最低</th><th>掛單樣本</th></tr></thead><tbody>
+      ${[...(d.points || [])].reverse().map(p => `<tr><td>${esc(String(p.bucketDate || "").slice(5).replace("-", "/"))}</td><td>${fmtPrice(p.medianPrice)}</td><td>${fmtPrice(p.minPrice)}</td><td>${fmtPrice(p.sampleCount)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+    drawChart(pts);
+  }
+}
+
+function tipHtml(name, opt, priceLine) {
+  const d = decodeOption(opt);
+  if (!d) return `<div class="tip"><div class="t-name">${esc(name)}</div><div class="t-meta">這筆沒有素質資料。</div>${priceLine || ""}</div>`;
+  const meta = optionMeta(d);
+  const stats = d.stats.map(([k, v]) => {
+    const unit = PCT_UNIT.has(k) ? "%" : STAGE_UNIT.has(k) ? "等級" : "";
+    return `<div><span>${esc(STAT_ZH[k] || k)} : </span><b>${esc(signed(v))}${unit}</b></div>`;
+  }).join("");
+  let pot = "";
+  if (d.potLines.length) {
+    const g = d.potGrade;
+    pot = `<div class="t-pot"><h5 style="color:var(--g${g || 1})">◆ ${g ? esc(POT_GRADE_ZH[g] || "") : ""}潛能</h5>
+      ${d.potLines.map(l => `<div>${esc(potentialLineText(l))}</div>`).join("")}</div>`;
+  }
+  return `<div class="tip"><div class="t-name">${esc(name)}</div>${meta.length ? `<div class="t-meta">${meta.map(esc).join("　")}</div>` : ""}
+    <div class="t-stats">${stats}</div>${pot}${priceLine || ""}</div>`;
+}
+
+function showTip(opt, price, extra) {
+  const d = S.detail;
+  const priceLine = `<div class="t-price"><span>${esc(extra || "")}</span><span>單價 <b class="num">${fmtPrice(price)}</b></span></div>`;
+  openSheet(tipHtml(d.zh, opt, priceLine), { dark: true });
+}
+
+function drawChart(pts) {
+  const svg = $("#chart");
+  if (!svg) return;
+  const w = svg.clientWidth || 340, h = 210;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  if (!pts.length) { svg.innerHTML = `<text x="${w / 2}" y="${h / 2}" text-anchor="middle" fill="#5B6577" font-size="14">這個物品還沒有走勢資料</text>`; return; }
+  const L = 54, R = 30, T = 22, B = 26;
+  const vals = pts.map(p => p.medianPrice);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo) * 0.1 || Math.max(1, hi * 0.05);
+  let ticks = niceTicks(Math.max(0, lo - pad), hi + pad);
+  if (ticks.length < 2) ticks = [Math.max(0, lo - pad), hi + pad];
+  lo = ticks[0]; hi = ticks[ticks.length - 1];
+  const n = pts.length;
+  const X = i => L + (w - L - R) * (n > 1 ? i / (n - 1) : 0.5);
+  const Y = v => T + (h - T - B) * (1 - (v - lo) / (hi - lo));
+  const xy = pts.map((p, i) => [X(i), Y(p.medianPrice)]);
+  let s = ticks.map(v => `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E6EAF0"/>
+    <text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#6E7787">${esc(fmtShort(Math.round(v)))}</text>`).join("");
+  if (n > 1) {
+    const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join("");
+    s += `<path d="${line}L${xy[n - 1][0]},${h - B}L${xy[0][0]},${h - B}Z" fill="#FCE9DC"/>`;
+    s += `<path d="${line}" fill="none" stroke="#E0661A" stroke-width="2" stroke-linejoin="round"/>`;
+  }
+  s += xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4" fill="#E0661A" stroke="#fff" stroke-width="2"/>
+    <text x="${x}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#6E7787">${esc(String(pts[i].bucketDate || "").slice(5).replace("-", "/"))}</text>`).join("");
+  const [lx, ly] = xy[n - 1];
+  s += `<text x="${lx}" y="${ly - 10}" text-anchor="end" font-size="12" font-weight="700" fill="#1E2533">${esc(fmtShort(vals[n - 1]))}</text><g id="hov"></g>`;
+  svg.innerHTML = s;
+
+  const hov = svg.querySelector("#hov");
+  const show = ev => {
+    const r = svg.getBoundingClientRect();
+    const x = (ev.clientX - r.left) * (w / r.width);
+    let i = 0;
+    xy.forEach(([px], k) => { if (Math.abs(px - x) < Math.abs(xy[i][0] - x)) i = k; });
+    const [px, py] = xy[i], p = pts[i];
+    const lines = [String(p.bucketDate || ""), `中位價 ${fmtPrice(p.medianPrice)}`, `最低 ${fmtPrice(p.minPrice)}`];
+    const bw = 136, bh = 62, bx = px + 12 + bw < w ? px + 12 : px - 12 - bw, by = Math.max(4, Math.min(py - bh / 2, h - B - bh));
+    hov.innerHTML = `<line x1="${px}" x2="${px}" y1="${T - 8}" y2="${h - B}" stroke="#AEB7C4" stroke-dasharray="3 3"/>
+      <circle cx="${px}" cy="${py}" r="7" fill="none" stroke="#E0661A" stroke-width="2"/>
+      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#1A2238" stroke="#3C4A6E"/>
+      ${lines.map((t, k) => `<text x="${bx + 10}" y="${by + 18 + k * 17}" font-size="12" fill="${k ? "#F2F4F8" : "#AEB8CC"}">${esc(t)}</text>`).join("")}`;
+  };
+  svg.onpointerdown = svg.onpointermove = show;
+  svg.onpointerleave = () => { hov.innerHTML = ""; };
+}
+
+// ───────── 底部面板 ─────────
+function openSheet(html, { dark = false, onMount } = {}) {
+  closeSheet();
+  const scrim = document.createElement("div");
+  scrim.className = "scrim"; scrim.onclick = closeSheet;
+  const sh = document.createElement("div");
+  sh.className = "sheet" + (dark ? " dark" : ""); sh.setAttribute("role", "dialog");
+  sh.innerHTML = `<div class="grab"></div>${html}`;
+  document.body.append(scrim, sh);
+  S.sheet = { scrim, sh };
+  if (onMount) onMount(sh);
+}
+function closeSheet() {
+  if (!S.sheet) return false;
+  S.sheet.scrim.remove(); S.sheet.sh.remove(); S.sheet = null;
+  return true;
+}
+
+// ───────── 設定 ─────────
+function renderSettings() {
+  document.querySelectorAll("#intervals .chip").forEach(c => c.classList.toggle("on", Number(c.dataset.min) === Number(S.set.interval)));
+  const sw = $("#vib");
+  sw.classList.toggle("on", !!S.set.vibrate); sw.setAttribute("aria-checked", S.set.vibrate ? "true" : "false");
+  $("#locale-note").textContent = S.localeErr ? `下載失敗：${S.localeErr}`
+    : names.ready ? `已載入 ${names.entries.length.toLocaleString("en-US")} 個物品名稱${S.localeAt ? `，${new Date(S.localeAt).toLocaleDateString("zh-TW")} 更新` : ""}。每天會自動更新一次。`
+    : "下載中…";
+  $("#ver").textContent = APP_VERSION;
+}
+
+async function loadNames(force) {
+  const cached = store.get("mmv.locale", null);
+  if (!force && cached && Array.isArray(cached.d) && Date.now() - cached.t < 86400000) {
+    names.load(cached.d); S.localeAt = cached.t; return;
+  }
+  try {
+    const compact = compactLocale(await api.nameLocale());
+    names.load(compact); S.localeAt = Date.now(); S.localeErr = "";
+    store.set("mmv.locale", { t: S.localeAt, d: compact });
+  } catch (e) {
+    if (cached && Array.isArray(cached.d)) { names.load(cached.d); S.localeAt = cached.t; }
+    S.localeErr = e.message;
+  }
+}
+
+// ───────── 返回鍵（由 App 呼叫） ─────────
+window.appBack = function () {
+  if (closeSheet()) return true;
+  if (S.detail) { closeDetail(); return true; }
+  if (S.tab !== "watch") { showTab("watch"); return true; }
+  return false;
+};
+
+// ───────── 綁定事件與啟動 ─────────
+function bind() {
+  document.querySelector(".tabbar").addEventListener("click", e => {
+    const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab);
+  });
+  $("#btn-refresh").onclick = () => { if (S.detail) loadDetail(); else refreshAll(); };
+  $("#alert-close").onclick = () => { S.alertMsg = ""; renderAlert(); };
+  $("#watch-list").addEventListener("click", e => {
+    const card = e.target.closest(".wcard"); if (!card) return;
+    if (e.target.closest('[data-act="more"]')) { watchMenu(card.dataset.code); return; }
+    const w = findWatch(card.dataset.code);
+    if (w) openDetail({ itemCode: w.code, itemMainType: w.main, itemSubType: w.sub, itemName: w.ko });
+  });
+  $("#q").addEventListener("keydown", e => { if (e.key === "Enter") { e.target.blur(); runSearch(); } });
+  $("#qgo").onclick = () => { $("#q").blur(); runSearch(); };
+  $("#cats").innerHTML = CATEGORIES.map(([t, v]) => `<button class="chip" data-cat="${v}">${t}</button>`).join("");
+  $("#cats").addEventListener("click", e => {
+    const c = e.target.closest("[data-cat]"); if (!c) return;
+    S.search.cat = c.dataset.cat; runSearch();
+  });
+  $("#more").onclick = () => runSearch(true);
+  $("#results").addEventListener("click", e => {
+    const r = e.target.closest("[data-code]"); if (!r) return;
+    const it = S.search.items.find(x => x.itemCode === r.dataset.code); if (it) openDetail(it);
+  });
+  $("#detail").addEventListener("click", e => {
+    const d = S.detail; if (!d) return;
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "back") return closeDetail();
+    if (act === "reload") { d.rows = null; renderDetailBody(); return loadDetail(); }
+    if (act === "watch") return addWatch(Object.assign({ minPrice: d.rows && d.rows[0] ? d.rows[0].price : null }, d.item));
+    const seg = e.target.closest("[data-seg]");
+    if (seg) { d.tab = seg.dataset.seg; renderDetailSeg(); renderDetailBody(); return; }
+    const row = e.target.closest("[data-row]");
+    if (row && d.equip) { const r = d.rows[Number(row.dataset.row)]; return showTip(r.extra, r.price, `${r.sellerName || ""} 賣`); }
+    const grp = e.target.closest("[data-group]");
+    if (grp) { const g = d.sortedGroups[Number(grp.dataset.group)]; return showTip(g.itemOption, g.minPrice, `這組上架 ${g.onSaleCount} 件，最低`); }
+  });
+  $("#intervals").innerHTML = [3, 5, 10, 15, 30].map(m => `<button class="chip" data-min="${m}">${m} 分鐘</button>`).join("");
+  $("#intervals").addEventListener("click", e => {
+    const c = e.target.closest("[data-min]"); if (!c) return;
+    S.set.interval = Number(c.dataset.min); saveSet(); renderSettings(); scheduleNext(); tickSubline();
+  });
+  $("#vib").onclick = () => { S.set.vibrate = !S.set.vibrate; saveSet(); renderSettings(); };
+  $("#relocale").onclick = async () => {
+    $("#locale-note").textContent = "下載中…";
+    await loadNames(true); renderSettings(); toast(S.localeErr ? "下載失敗" : "中文對照表已更新");
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && (S.due || (S.nextAt && Date.now() >= S.nextAt))) { S.due = false; refreshAll(); }
+  });
+  window.addEventListener("resize", () => { if (S.detail && S.detail.tab === "chart") renderDetailBody(); });
+  setInterval(tickSubline, 1000);
+}
+
+function init() {
+  bind();
+  renderWatch(); renderAlert(); renderLog(); showTab("watch");
+  refreshAll();
+  loadNames().then(() => {
+    renderWatch();
+    if (S.tab === "search" || S.search.items.length) runSearch();
+    if (S.tab === "settings") renderSettings();
+  });
+}
+
+window.App = { S, showTab, openDetail, closeDetail, runSearch, refreshAll, addWatch, watchMenu, showTip, renderDetailBody, names, api };
+document.addEventListener("DOMContentLoaded", init);
+</script>
+<script>
+  document.getElementById("btn-refresh").innerHTML = ICON.refresh;
+  document.getElementById("ic-list").innerHTML = ICON.list;
+  document.getElementById("ic-search").innerHTML = ICON.search;
+  document.getElementById("ic-gear").innerHTML = ICON.gear;
+</script>
+</body>
+</html>

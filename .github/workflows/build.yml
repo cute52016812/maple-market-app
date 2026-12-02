@@ -1,0 +1,47 @@
+name: 打包 APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: 合併網頁介面
+        run: python3 web/build.py "1.0.${{ github.run_number }}"
+
+      - name: 打包 APK
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+
+      - name: 改檔名
+        run: cp app/build/outputs/apk/debug/app-debug.apk "MarketViewer-1.0.${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MarketViewer-1.0.${{ github.run_number }}
+          path: MarketViewer-*.apk
+
+      - name: 發布到 Releases（手機直接下載）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${{ github.run_number }}" "MarketViewer-1.0.${{ github.run_number }}.apk" \
+            --title "交易所看盤 1.0.${{ github.run_number }}" \
+            --notes "用手機下載 MarketViewer-1.0.${{ github.run_number }}.apk，點開安裝即可。已裝舊版的話直接蓋過去，關注清單會保留。" \
+            --latest

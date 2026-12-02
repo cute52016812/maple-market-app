@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 圖示前景：白色菱形，跟電腦版視窗圖示一樣（108dp 畫布，內容在中間安全區） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,31 L77,54 L54,77 L31,54 Z" />
+    <path
+        android:fillColor="#E0661A"
+        android:pathData="M54,45 L63,54 L54,63 L45,54 Z" />
+</vector>

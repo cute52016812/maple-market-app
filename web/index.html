@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>交易所看盤</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="logo" aria-hidden="true">楓</div>
+  <div>
+    <h1>交易所看盤</h1>
+    <div class="status"><i class="dot" id="mdot"></i><span id="mtext">連線中…</span></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="btn-refresh" aria-label="立即刷新"></button>
+</header>
+
+<main>
+  <section id="view-watch">
+    <div class="subline"><span id="next"></span><span id="every"></span></div>
+    <div class="alert" id="alert" hidden role="status">
+      <p id="alert-text"></p><button id="alert-close">知道了</button>
+    </div>
+    <div id="watch-list"></div>
+    <div id="log-wrap" hidden>
+      <div class="section-title">提醒紀錄</div>
+      <div class="card log"><ul id="log"></ul></div>
+    </div>
+  </section>
+
+  <section id="view-search" hidden>
+    <div class="searchbar">
+      <div class="field"><input id="q" type="search" placeholder="打中文或韓文名稱，例如：召喚石" enterkeyhint="search" autocomplete="off"></div>
+      <button class="btn primary" id="qgo">搜尋</button>
+    </div>
+    <div class="chips" id="cats"></div>
+    <div class="subline"><span id="snote"></span></div>
+    <div class="card list" id="results" hidden></div>
+    <button class="btn block loadmore" id="more" hidden>載入更多</button>
+  </section>
+
+  <section id="view-settings" hidden>
+    <div class="card setting">
+      <h4>自動刷新間隔</h4>
+      <p>App 開著的時候，每隔多久自動查一次關注清單。網站大約 3 分鐘才更新一次資料，刷更快也是同一份。</p>
+      <div class="chips" id="intervals"></div>
+    </div>
+    <div class="card setting">
+      <div class="toggle-row">
+        <div><h4>達標時震動</h4><p style="margin:0">最低價跌到目標價以下時震動提醒。</p></div>
+        <button class="switch" id="vib" role="switch" aria-label="達標時震動"></button>
+      </div>
+    </div>
+    <div class="card setting">
+      <h4>中文名稱對照表</h4>
+      <p id="locale-note">下載中…</p>
+      <button class="btn" id="relocale">重新下載</button>
+    </div>
+    <div class="card setting">
+      <h4>關掉 App 之後</h4>
+      <p style="margin:0">手機版只有開著的時候會刷新和提醒。想要關著也收到通知，可以讓電腦版開著，搭配 Discord 通知。</p>
+    </div>
+    <div class="about">資料來源：<a href="https://rebirth-maple.com/zh-tw/market">rebirth-maple.com 交易所</a><br>版本 <span id="ver"></span></div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-tab="watch" class="on"><span id="ic-list"></span>關注<span class="badge" id="badge" hidden></span></button>
+  <button data-tab="search"><span id="ic-search"></span>搜尋</button>
+  <button data-tab="settings"><span id="ic-gear"></span>設定</button>
+</nav>
+
+<div class="page" id="detail" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>/*__JS__*/</script>
+<script>
+  document.getElementById("btn-refresh").innerHTML = ICON.refresh;
+  document.getElementById("ic-list").innerHTML = ICON.list;
+  document.getElementById("ic-search").innerHTML = ICON.search;
+  document.getElementById("ic-gear").innerHTML = ICON.gear;
+</script>
+</body>
+</html>

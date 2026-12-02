@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+// GitHub Actions 每次打包的編號當版本號，新版才能直接蓋過舊版安裝
+def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+
+android {
+    namespace 'com.c5278.market'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.c5278.market'
+        minSdk 26
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.0.${runNumber}"
+    }
+
+    signingConfigs {
+        // 固定的 debug 簽章（密碼是 Android 慣例的 android），
+        // 每次打包簽章都一樣，手機更新時才不用先移除舊版
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
