@@ -20,11 +20,11 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * 交易所看盤：整個介面是 assets/index.html。
- * 頁面用交易所的網址當基底載入，所以頁面裡的程式可以像網站自己一樣直接讀
- * /api/marketplace/... 的資料，不會被瀏覽器的跨網域限制擋住。
+ * 頁面用「玩樂宇宙大解密」的網址當基底載入，所以頁面裡的程式可以像網站自己一樣
+ * 直接讀 /data/... 的資料和物品圖示，也能用網站自己的即時來源。
  */
 public class MainActivity extends Activity {
-    private static final String BASE_URL = "https://rebirth-maple.com/app/";
+    private static final String BASE_URL = "https://rebirth-market.vercel.app/app/";
     private WebView web;
 
     @Override

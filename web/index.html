@@ -15,12 +15,13 @@
     <div class="status"><i class="dot" id="mdot"></i><span id="mtext">連線中…</span></div>
   </div>
   <div class="spacer"></div>
-  <button class="icon-btn" id="btn-refresh" aria-label="立即刷新"></button>
+  <button class="icon-btn" id="btn-refresh" aria-label="重新整理"></button>
 </header>
 
 <main>
   <section id="view-watch">
     <div class="subline"><span id="next"></span><span id="every"></span></div>
+    <div class="notice" id="notice" hidden><p id="notice-text"></p><button id="notice-close">知道了</button></div>
     <div class="alert" id="alert" hidden role="status">
       <p id="alert-text"></p><button id="alert-close">知道了</button>
     </div>
@@ -31,21 +32,28 @@
     </div>
   </section>
 
-  <section id="view-search" hidden>
+  <section id="view-market" hidden>
     <div class="searchbar">
-      <div class="field"><input id="q" type="search" placeholder="打中文或韓文名稱，例如：召喚石" enterkeyhint="search" autocomplete="off"></div>
+      <div class="field"><input id="q" type="search" placeholder="搜尋裝備，例如：強化紫" enterkeyhint="search" autocomplete="off"></div>
       <button class="btn primary" id="qgo">搜尋</button>
     </div>
-    <div class="chips" id="cats"></div>
-    <div class="subline"><span id="snote"></span></div>
-    <div class="card list" id="results" hidden></div>
-    <button class="btn block loadmore" id="more" hidden>載入更多</button>
+    <div class="chips" id="jobs"></div>
+    <div class="filters">
+      <select id="f-cat" aria-label="類別"></select>
+      <select id="f-grade" aria-label="潛能等級"></select>
+      <select id="f-sort" aria-label="排序"></select>
+      <select id="f-hot" aria-label="重點屬性"></select>
+    </div>
+    <div class="card msum" id="msum" hidden></div>
+    <div id="mlist"></div>
+    <button class="btn block loadmore" id="mmore" hidden>顯示更多</button>
+    <p class="src-note" id="msrc"></p>
   </section>
 
   <section id="view-settings" hidden>
     <div class="card setting">
       <h4>自動刷新間隔</h4>
-      <p>App 開著的時候，每隔多久自動查一次關注清單。網站大約 3 分鐘才更新一次資料，刷更快也是同一份。</p>
+      <p>App 開著的時候，每隔多久自動查一次關注清單。</p>
       <div class="chips" id="intervals"></div>
     </div>
     <div class="card setting">
@@ -55,21 +63,21 @@
       </div>
     </div>
     <div class="card setting">
-      <h4>中文名稱對照表</h4>
-      <p id="locale-note">下載中…</p>
-      <button class="btn" id="relocale">重新下載</button>
+      <h4>資料來源</h4>
+      <p>裝備掛單、成交行情和潛能資料都來自「玩樂宇宙大解密」網站，只收錄裝備。</p>
+      <p id="src-note" style="margin:0"></p>
     </div>
     <div class="card setting">
       <h4>關掉 App 之後</h4>
-      <p style="margin:0">手機版只有開著的時候會刷新和提醒。想要關著也收到通知，可以讓電腦版開著，搭配 Discord 通知。</p>
+      <p style="margin:0">手機版只有開著的時候會刷新和提醒，關掉之後不會在背景查價。</p>
     </div>
-    <div class="about">資料來源：<a href="https://rebirth-maple.com/zh-tw/market">rebirth-maple.com 交易所</a><br>版本 <span id="ver"></span></div>
+    <div class="about">資料來源：<a href="https://rebirth-market.vercel.app/market">玩樂宇宙大解密</a><br>版本 <span id="ver"></span></div>
   </section>
 </main>
 
 <nav class="tabbar">
   <button data-tab="watch" class="on"><span id="ic-list"></span>關注<span class="badge" id="badge" hidden></span></button>
-  <button data-tab="search"><span id="ic-search"></span>搜尋</button>
+  <button data-tab="market"><span id="ic-market"></span>交易所</button>
   <button data-tab="settings"><span id="ic-gear"></span>設定</button>
 </nav>
 
@@ -80,7 +88,7 @@
 <script>
   document.getElementById("btn-refresh").innerHTML = ICON.refresh;
   document.getElementById("ic-list").innerHTML = ICON.list;
-  document.getElementById("ic-search").innerHTML = ICON.search;
+  document.getElementById("ic-market").innerHTML = ICON.market;
   document.getElementById("ic-gear").innerHTML = ICON.gear;
 </script>
 </body>
