@@ -19,7 +19,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * 交易所看盤：整個介面是 assets/index.html。
+ * 5278神秘交易所：整個介面是 assets/index.html。
  * 頁面用「玩樂宇宙大解密」的網址當基底載入，所以頁面裡的程式可以像網站自己一樣
  * 直接讀 /data/... 的資料和物品圖示，也能用網站自己的即時來源。
  */
@@ -31,13 +31,12 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Window window = getWindow();
-        window.setStatusBarColor(Color.WHITE);
+        window.setStatusBarColor(Color.parseColor("#FF5FA2"));   // 跟標題列的粉紅漸層接起來，狀態列圖示用白色
         window.setNavigationBarColor(Color.WHITE);
-        window.getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#EEF1F5"));
+        web.setBackgroundColor(Color.parseColor("#FFF3F8"));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);   // 關注清單、設定存在 localStorage

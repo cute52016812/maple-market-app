@@ -42,6 +42,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v1.0.${{ github.run_number }}" "MarketViewer-1.0.${{ github.run_number }}.apk" \
-            --title "交易所看盤 1.0.${{ github.run_number }}" \
+            --title "5278神秘交易所 1.0.${{ github.run_number }}" \
             --notes "用手機下載 MarketViewer-1.0.${{ github.run_number }}.apk，點開安裝即可。已裝舊版的話直接蓋過去，關注清單會保留。" \
             --latest

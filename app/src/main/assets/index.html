@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFFFFF">
-<title>交易所看盤</title>
+<meta name="theme-color" content="#FF5FA2">
+<title>5278神秘交易所</title>
 <style>:root {
-  --bg: #EEF1F5; --surface: #FFFFFF; --stripe: #F8FAFC; --line: #D5DBE4; --head: #F4F6F9;
-  --ink: #1E2533; --ink2: #5B6577; --muted: #6E7787;
-  --accent: #E0661A; --btn: #C2540F; --btn-press: #A9480B; --soft: #FFEBD9; --soft-ink: #9A410A;
-  --select: #DDE7F6; --good: #1F8A4C; --bad: #C62828; --up: #C62828; --down: #1F8A4C;
-  --tip-bg: #1A2238; --tip-line: #3C4A6E; --tip-ink: #F2F4F8; --tip-dim: #AEB8CC; --gold: #FFCC33;
-  --g1: #66CCFF; --g2: #B794FF; --g3: #FFCC33;
-  --r: 12px; --bar: 56px; --nav: 64px;
+  --bg: #FFF3F8; --surface: #FFFFFF; --stripe: #FFF8FB; --line: #F5D3E3; --head: #FFE9F2;
+  --ink: #2A1F2D; --ink2: #6B5B6E; --muted: #7A677D;
+  --accent: #FF4F9A; --btn: #D81B6A; --btn-press: #B0155A; --soft: #FFE0EE; --soft-ink: #A3124F;
+  --pink-ink: #C2185B; --select: #FFD6E8; --good: #1F8A4C; --bad: #C62828; --up: #C62828; --down: #1F8A4C;
+  --tip-bg: #241634; --tip-line: #4E3466; --tip-ink: #F7F1FA; --tip-dim: #C9B6D6; --gold: #FFCC33;
+  --g1: #66CCFF; --g2: #C39BFF; --g3: #FFCC33;
+  --r: 14px; --bar: 60px; --nav: 64px;
   --font: "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -30,19 +30,25 @@ input { font: inherit; }
 /* 頂部 */
 .appbar {
   position: fixed; inset: 0 0 auto 0; height: var(--bar); z-index: 20; display: flex; align-items: center;
-  gap: 10px; padding: 0 8px 0 16px; background: var(--surface); border-bottom: 1px solid var(--line);
+  gap: 10px; padding: 0 8px 0 14px; color: #fff;
+  background: linear-gradient(120deg, #FF6FAE 0%, #FF4F9A 45%, #E8317F 100%);
+  box-shadow: 0 2px 10px rgba(232, 49, 127, .25);
 }
 .logo {
-  width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid;
-  place-items: center; font-weight: 700; font-size: 16px; flex: none;
+  width: 36px; height: 36px; border-radius: 10px; background: #fff; color: var(--btn); display: grid;
+  place-items: center; font-weight: 800; font-size: 11.5px; letter-spacing: -0.3px; flex: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
 }
-.appbar h1 { font-size: 17px; margin: 0; line-height: 1.2; }
-.status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); }
+.appbar h1 { font-size: 18px; margin: 0; line-height: 1.2; font-weight: 800; letter-spacing: .5px; text-shadow: 0 1px 2px rgba(160, 20, 80, .25); }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink2); background: rgba(255, 255, 255, .92);
+  border-radius: 999px; padding: 1px 8px; margin-top: 3px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
 .dot.ok { background: var(--good); } .dot.bad { background: var(--bad); }
 .appbar .spacer { flex: 1; }
 .icon-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); }
 .icon-btn:active { background: var(--head); }
+.appbar .icon-btn { color: #fff; }
+.appbar .icon-btn:active { background: rgba(255, 255, 255, .2); }
 .icon-btn svg { width: 22px; height: 22px; }
 .spin svg { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -62,17 +68,17 @@ main { padding: calc(var(--bar) + 12px) 14px calc(var(--nav) + 20px); min-height
 .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; font-size: 12px; color: var(--ink2); position: relative; }
 .tabbar svg { width: 24px; height: 24px; }
-.tabbar button.on { color: var(--btn); font-weight: 700; }
+.tabbar button.on { color: var(--pink-ink); font-weight: 700; }
 .tabbar button.on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px;
   border-radius: 0 0 3px 3px; background: var(--accent); }
 .badge { position: absolute; top: 7px; left: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 5px;
   border-radius: 9px; background: var(--btn); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
 
 /* 卡片 */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 1px 2px rgba(216, 27, 106, .05); }
 .wcard { display: block; width: 100%; text-align: left; padding: 14px 14px 12px; margin-bottom: 10px; }
 .wcard:active { background: var(--stripe); }
-.wcard.hit { background: var(--soft); border-color: #F3C9A6; }
+.wcard.hit { background: var(--soft); border-color: #F7B0D0; }
 .wtop { display: flex; align-items: center; gap: 8px; }
 .wtop h3 { margin: 0; font-size: 16px; font-weight: 700; flex: 1; min-width: 0; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; }
@@ -123,7 +129,7 @@ main { padding: calc(var(--bar) + 12px) 14px calc(var(--nav) + 20px); min-height
 .field { flex: 1; position: relative; }
 .field input { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 38px 0 12px;
   background: var(--surface); color: var(--ink); }
-.field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(224, 102, 26, .15); }
+.field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 79, 154, .18); }
 .field .clear { position: absolute; right: 4px; top: 4px; width: 36px; height: 36px; color: var(--muted);
   display: grid; place-items: center; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 2px; scrollbar-width: none; }
@@ -231,7 +237,7 @@ table.days { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-t
   border-bottom: 1px solid var(--head); }
 .menu button:last-child { border-bottom: 0; }
 .menu button.danger { color: var(--bad); }
-@keyframes up { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
+@keyframes up { from { transform: translateY(24px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
 
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav) + 16px); transform: translateX(-50%); z-index: 50;
@@ -296,13 +302,30 @@ table.days { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-t
 .grade-pick { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .grade-pick .chip { height: 32px; font-size: 13px; }
 .sheet label.lbl { display: block; font-size: 13px; font-weight: 700; color: var(--ink2); margin-top: 14px; }
+
+/* ───── v3：潛能／素質條件 ───── */
+.conds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+.cond { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 6px 0 12px; border-radius: 999px;
+  background: var(--soft); color: var(--soft-ink); font-size: 13px; font-weight: 700; border: 1px solid #F7B0D0; }
+.cond button { width: 24px; height: 24px; border-radius: 50%; color: var(--soft-ink); font-size: 16px; line-height: 1; }
+.cond button:active { background: rgba(163, 18, 79, .12); }
+.add-cond { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px dashed var(--btn); color: var(--btn);
+  font-size: 13px; font-weight: 700; background: var(--surface); }
+.pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pick .chip { height: 32px; font-size: 13px; padding: 0 12px; }
+.pick .chip[disabled] { opacity: .35; }
+.valrow { display: flex; gap: 8px; margin-top: 6px; align-items: center; }
+.valrow input { width: 110px; height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font: inherit; }
+.valrow input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 79, 154, .18); }
+.preview { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--head); font-size: 14px; font-weight: 700; color: var(--soft-ink); }
+mark.hl { background: #FFE15C; color: inherit; border-radius: 3px; padding: 0 2px; }
 </style>
 </head>
 <body>
 <header class="appbar">
-  <div class="logo" aria-hidden="true">楓</div>
+  <div class="logo" aria-hidden="true">5278</div>
   <div>
-    <h1>交易所看盤</h1>
+    <h1>5278神秘交易所</h1>
     <div class="status"><i class="dot" id="mdot"></i><span id="mtext">連線中…</span></div>
   </div>
   <div class="spacer"></div>
@@ -335,6 +358,7 @@ table.days { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-t
       <select id="f-sort" aria-label="排序"></select>
       <select id="f-hot" aria-label="重點屬性"></select>
     </div>
+    <div class="conds" id="conds"></div>
     <div class="card msum" id="msum" hidden></div>
     <div id="mlist"></div>
     <button class="btn block loadmore" id="mmore" hidden>顯示更多</button>
@@ -362,7 +386,7 @@ table.days { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-t
       <h4>關掉 App 之後</h4>
       <p style="margin:0">手機版只有開著的時候會刷新和提醒，關掉之後不會在背景查價。</p>
     </div>
-    <div class="about">資料來源：<a href="https://rebirth-market.vercel.app/market">玩樂宇宙大解密</a><br>版本 <span id="ver"></span></div>
+    <div class="about"><b>5278神秘交易所</b><br>資料來源：<a href="https://rebirth-market.vercel.app/market">玩樂宇宙大解密</a><br>版本 <span id="ver"></span></div>
   </section>
 </main>
 
@@ -516,6 +540,53 @@ function upgradeText(listing) {
   return out.join("　");
 }
 
+// ───────── 潛能／素質條件 ─────────
+// 潛能條件：{kind:"pot", stat:"int", type:"pct"|"flat"|"any", value:6|null, cmp:"gte"|"eq", lines:1|2|3}
+//   例：有一排剛好 智力6% → {stat:"int", type:"pct", value:6, cmp:"eq", lines:1}
+//       三排都是智力     → {stat:"int", type:"any", value:null, lines:3}
+// 素質條件：{kind:"base", stat:"watt", value:80} → 基本素質 攻擊力 ≥ 80
+const POT_STATS = [["int", "智力"], ["luk", "幸運"], ["dex", "敏捷"], ["str", "力量"], ["all", "全屬性"],
+  ["watt", "攻擊力"], ["matt", "魔法攻擊力"], ["boss", "BOSS 傷害"], ["ied", "無視防禦"], ["crit", "爆擊率"],
+  ["critwound", "爆擊傷害"], ["hp", "最大HP"], ["mp", "最大MP"], ["hpsteal", "HP 吸收"], ["mpsteal", "MP 吸收"]];
+const PCT_ONLY = new Set(["boss", "ied", "crit", "critwound", "hpsteal", "mpsteal"]);
+const BASE_STATS = [["int", "智力"], ["luk", "幸運"], ["dex", "敏捷"], ["str", "力量"], ["watt", "攻擊力"],
+  ["matt", "魔法攻擊力"], ["def", "物理防禦力"], ["mdef", "魔法防禦力"], ["hp", "HP"], ["mp", "MP"],
+  ["acc", "命中率"], ["eva", "迴避率"], ["speed", "移動速度"], ["jump", "跳躍力"], ["upgrades", "可上卷次數"]];
+
+function lineMatches(line, c) {
+  if (!line || !line.stat) return false;
+  const isPct = line.stat.endsWith("%"), base = isPct ? line.stat.slice(0, -1) : line.stat;
+  if (base !== c.stat) return false;
+  if (c.type === "pct" && !isPct) return false;
+  if (c.type === "flat" && isPct) return false;
+  if (c.value != null && c.value !== "") {
+    const v = Number(line.value), want = Number(c.value);
+    if (c.cmp === "eq" ? v !== want : v < want) return false;
+  }
+  return true;
+}
+
+function baseValue(listing, stat) {
+  if (stat === "upgrades") return Number(listing.upgrades) || 0;
+  return Number((listing.stats || {})[stat] ?? (listing.other || {})[stat]) || 0;
+}
+
+function condMatches(listing, c) {
+  if (c.kind === "base") return baseValue(listing, c.stat) >= Number(c.value || 0);
+  const n = (listing.lines || []).filter(l => lineMatches(l, c)).length;
+  return n >= (Number(c.lines) || 1);
+}
+
+function condLabel(c) {
+  const name = ((c.kind === "base" ? BASE_STATS : POT_STATS).find(s => s[0] === c.stat) || [c.stat, c.stat])[1];
+  if (c.kind === "base") return `素質 ${name} ${c.value || 0} 以上`;
+  const unit = c.type === "pct" ? "%" : "";
+  const kind = c.type === "pct" ? "%" : c.type === "flat" ? "（固定值）" : "";
+  const val = c.value != null && c.value !== "" ? (c.cmp === "eq" ? ` 剛好 ${c.value}${unit}` : ` ${c.value}${unit} 以上`) : kind;
+  const lines = Number(c.lines) >= 3 ? "三排都是" : Number(c.lines) === 2 ? "至少兩排" : "有一排";
+  return `${lines} ${name}${val}`;
+}
+
 // ───────── 篩選與排序（交易所分頁） ─────────
 function filterListings(market, f) {
   const items = market.items || {};
@@ -527,6 +598,7 @@ function filterListings(market, f) {
     if (f.cat && it.category !== f.cat) continue;
     if (!itemForJob(it, f.job)) continue;
     if (!itemMatches(it, f.q)) continue;
+    if (f.conds && f.conds.length && !f.conds.every(c => condMatches(l, c))) continue;
     out.push({ l, it, deal: dealPct(l, it), hot: hotValue(l, f.hot || "watt") });
   }
   const by = {
@@ -601,11 +673,11 @@ function niceTicks(lo, hi, n = 3) {
 if (typeof module !== "undefined") {
   module.exports = { fmtPrice, fmtShort, fmtCompact, withShort, parsePrice, fmtTime, norm, slotLabel, jobsLabel,
     itemMatches, itemForJob, gradeSales, totalSold, dealPct, hotValue, hotLabel, potentialText, pctText, upgradeText,
-    filterListings, summarize, parseItemFile, cheapestListing, gradeTable, dailySeries, migrateWatch, niceTicks,
+    filterListings, summarize, lineMatches, condMatches, condLabel, baseValue, POT_STATS, BASE_STATS, PCT_ONLY, parseItemFile, cheapestListing, gradeTable, dailySeries, migrateWatch, niceTicks,
     GRADE_ZH, CAT_ZH, SLOT_ZH, JOBS, CATS, GRADES, SORTS, HOTS, BASE_ZH };
 }
 
-// ───────── 交易所看盤（手機版）介面 ─────────
+// ───────── 5278神秘交易所（手機版）介面 ─────────
 // App 以 https://rebirth-market.vercel.app/app/ 為網址載入這個頁面，所以 /data/… 與物品圖示都是同網域。
 
 const APP_VERSION = "dev";
@@ -696,13 +768,22 @@ const S = {
   log: store.get("mmv.log", []),
   notice: store.get("mmv2.notice", ""),
   rt: {}, tab: "watch", nextAt: 0, refreshing: false, timer: null, due: false, alertMsg: "",
-  mk: Object.assign({ q: "", job: "", cat: "", grade: "", sort: "price", hot: "watt" }, store.get("mmv2.filters", {}),
+  mk: Object.assign({ q: "", job: "", cat: "", grade: "", sort: "price", hot: "watt", conds: [] }, store.get("mmv2.filters", {}),
     { shown: 40, rows: null, busy: false, err: "" }),
   detail: null, sheet: null,
 };
 const saveWatch = () => store.set("mmv2.watch", S.watch);
 const saveSet = () => store.set("mmv.settings", S.set);
-const saveFilters = () => { const { q, job, cat, grade, sort, hot } = S.mk; store.set("mmv2.filters", { q, job, cat, grade, sort, hot }); };
+const saveFilters = () => { const { q, job, cat, grade, sort, hot, conds } = S.mk; store.set("mmv2.filters", { q, job, cat, grade, sort, hot, conds }); };
+
+// 潛能文字，符合目前條件的那幾排用黃色標起來
+function potentialHtml(l) {
+  const pots = (S.mk.conds || []).filter(c => c.kind === "pot");
+  return (l.lines || []).map(x => {
+    const t = esc(x.text.replace(/\s*:\s*/, ""));
+    return pots.some(c => lineMatches(x, c)) ? `<mark class="hl">${t}</mark>` : t;
+  }).join("／");
+}
 const findWatch = key => (S.watch || []).find(w => w.key === key);
 
 function toast(text) {
@@ -955,16 +1036,80 @@ function lcardHtml(r, i) {
     <div class="lc-main">
       <div class="lc-top"><span class="lc-name">${esc(it.name)}</span>${gtag(l.grade)}</div>
       <div class="lc-sub">${esc(slotLabel(it))}${it.level ? ` Lv${it.level}` : ""}　${esc(l.seller || "")}</div>
-      ${l.lines && l.lines.length ? `<div class="lc-pot">${esc(potentialText(l))}</div>` : ""}
+      ${l.lines && l.lines.length ? `<div class="lc-pot">${potentialHtml(l)}</div>` : ""}
       ${hot ? `<div class="lc-hot">重點 ${esc(hot)}</div>` : ""}
     </div>
     <div class="lc-side"><div class="lc-price num">${fmtCompact(l.price)}</div>${dealTag(r.deal)}</div>
   </button>`;
 }
 
+function renderConds() {
+  const cs = S.mk.conds || [];
+  $("#conds").innerHTML = cs.map((c, i) => `<span class="cond">${esc(condLabel(c))}<button data-del="${i}" aria-label="刪除這個條件">×</button></span>`).join("")
+    + `<button class="add-cond" id="add-cond">＋ 潛能／素質條件</button>`;
+}
+
+// 新增條件的面板
+function openCondSheet() {
+  const st = { kind: "pot", stat: "int", type: "pct", value: "", cmp: "gte", lines: 1, err: "" };
+  const chips = (opts, cur, attr, disabled = () => false) => opts.map(([v, t]) =>
+    `<button class="chip${String(v) === String(cur) ? " on" : ""}" ${attr}="${v}"${disabled(v) ? " disabled" : ""}>${t}</button>`).join("");
+  const draft = () => {
+    const c = { kind: st.kind, stat: st.stat };
+    if (st.kind === "base") c.value = Number(st.value) || 0;
+    else Object.assign(c, { type: PCT_ONLY.has(st.stat) ? "pct" : st.type, value: st.value === "" ? null : Number(st.value), cmp: st.cmp, lines: st.lines });
+    return c;
+  };
+  const body = () => {
+    const pot = st.kind === "pot", pctOnly = PCT_ONLY.has(st.stat);
+    return `<h3>新增條件</h3>
+      <div class="pick">${chips([["pot", "潛能"], ["base", "素質"]], st.kind, "data-k")}</div>
+      <label class="lbl">${pot ? "潛能屬性" : "素質屬性"}</label>
+      <div class="pick">${chips(pot ? POT_STATS : BASE_STATS, st.stat, "data-s")}</div>
+      ${pot ? `<label class="lbl">數值類型</label>
+      <div class="pick">${chips([["pct", "%"], ["flat", "固定值"], ["any", "都算"]], pctOnly ? "pct" : st.type, "data-t", v => pctOnly && v !== "pct")}</div>` : ""}
+      <label class="lbl">${pot ? "每一排的數值（可以留空）" : "最少要多少"}</label>
+      <div class="valrow"><input id="c-val" inputmode="numeric" placeholder="${pot ? "例如 6" : "例如 80"}" value="${esc(st.value)}">
+        ${pot ? `<div class="pick" style="margin:0">${chips([["gte", "以上"], ["eq", "剛好"]], st.cmp, "data-c")}</div>` : "<span>以上</span>"}</div>
+      ${pot ? `<label class="lbl">幾排要符合</label>
+      <div class="pick">${chips([[1, "至少 1 排"], [2, "至少 2 排"], [3, "3 排都是"]], st.lines, "data-n")}</div>` : ""}
+      <div class="preview" id="c-prev">${esc(condLabel(draft()))}</div>
+      <div class="err">${esc(st.err)}</div>
+      <div class="actions"><button class="btn" data-a="no">取消</button><button class="btn primary" data-a="ok">加入條件</button></div>`;
+  };
+  openSheet(body(), {
+    onMount(sh) {
+      const redraw = () => { sh.innerHTML = `<div class="grab"></div>${body()}`; };
+      sh.addEventListener("input", e => {
+        if (e.target.id !== "c-val") return;
+        st.value = e.target.value.replace(/[^\d.]/g, "");
+        sh.querySelector("#c-prev").textContent = condLabel(draft());
+      });
+      sh.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b || b.disabled) return;
+        const d = b.dataset;
+        if (d.k) { st.kind = d.k; st.stat = d.k === "pot" ? "int" : "watt"; st.value = ""; st.err = ""; }
+        else if (d.s) st.stat = d.s;
+        else if (d.t) st.type = d.t;
+        else if (d.c) st.cmp = d.c;
+        else if (d.n) st.lines = Number(d.n);
+        else if (d.a === "no") return closeSheet();
+        else if (d.a === "ok") {
+          if (st.kind === "base" && !(Number(st.value) > 0)) { st.err = "素質條件要填最少多少，例如 80"; redraw(); return; }
+          S.mk.conds = [...(S.mk.conds || []), draft()];
+          closeSheet(); applyFilters(); toast("已加入條件");
+          return;
+        } else return;
+        redraw();
+      });
+    },
+  });
+}
+
 function renderMarket() {
   const mk = S.mk;
   $("#q").value = mk.q;
+  renderConds();
   document.querySelectorAll("#jobs .chip").forEach(c => c.classList.toggle("on", c.dataset.job === mk.job));
   if (mk.err) {
     $("#msum").hidden = true; $("#mmore").hidden = true;
@@ -985,7 +1130,7 @@ function renderMarket() {
     <div><b class="num">${sm.cheap}</b><span>便宜 25% 以上</span></div>`;
   $("#mlist").innerHTML = mk.rows.length
     ? mk.rows.slice(0, mk.shown).map(lcardHtml).join("")
-    : `<div class="empty card"><strong>沒有符合的掛單</strong>換個關鍵字，或把篩選條件放寬一點。</div>`;
+    : `<div class="empty card"><strong>沒有符合的掛單</strong>換個關鍵字，或把篩選條件放寬一點${(mk.conds || []).length ? "（可以點條件旁邊的 × 刪掉）" : ""}。</div>`;
   $("#mmore").hidden = mk.rows.length <= mk.shown;
   $("#mmore").textContent = `顯示更多（還有 ${(mk.rows.length - mk.shown).toLocaleString("en-US")} 筆）`;
   const m = src.market;
@@ -1092,7 +1237,7 @@ function renderDetailBody() {
         const hot = hotLabel(l, S.mk.hot);
         return `<button class="lrow" data-row="${esc(l.id)}">
           <div class="ltop"><span class="lprice num">${fmtCompact(l.price)}</span>${gtag(l.grade)}${dealTag(dealPct(l, it))}<span class="lseller">${esc(l.seller || "")}</span></div>
-          ${l.lines && l.lines.length ? `<div class="lstats">${esc(potentialText(l))}</div>` : ""}
+          ${l.lines && l.lines.length ? `<div class="lstats">${potentialHtml(l)}</div>` : ""}
           <div class="lmeta">${hot ? `<span>${esc(hot)}</span>` : ""}<span>${esc(upgradeText(l))}</span><span>上架 ${fmtTime(l.listedAt)}</span></div>
         </button>`;
       }).join("")}</div>` : `<div class="empty card"><strong>目前沒有人在賣</strong>加入關注後，有人上架就會在清單裡看到。</div>`);
@@ -1164,11 +1309,11 @@ function drawChart(pts) {
     <text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#6E7787">${esc(fmtCompact(v))}</text>`).join("");
   if (n > 1) {
     const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join("");
-    s += `<path d="${line}L${xy[n - 1][0]},${h - B}L${xy[0][0]},${h - B}Z" fill="#FCE9DC"/>`;
-    s += `<path d="${line}" fill="none" stroke="#E0661A" stroke-width="2" stroke-linejoin="round"/>`;
+    s += `<path d="${line}L${xy[n - 1][0]},${h - B}L${xy[0][0]},${h - B}Z" fill="#FFE0EE"/>`;
+    s += `<path d="${line}" fill="none" stroke="#FF4F9A" stroke-width="2" stroke-linejoin="round"/>`;
   }
   const every = Math.max(1, Math.ceil(n / 6));   // 日期標籤不要擠在一起
-  s += xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${n > 20 ? 3 : 4}" fill="#E0661A" stroke="#fff" stroke-width="1.5"/>
+  s += xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${n > 20 ? 3 : 4}" fill="#FF4F9A" stroke="#fff" stroke-width="1.5"/>
     ${(n - 1 - i) % every === 0 ? `<text x="${x}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#6E7787">${esc(pts[i].date.slice(5).replace("-", "/"))}</text>` : ""}`).join("");
   const [lx, ly] = xy[n - 1];
   s += `<text x="${lx}" y="${ly - 10}" text-anchor="end" font-size="12" font-weight="700" fill="#1E2533">${esc(fmtCompact(vals[n - 1]))}</text><g id="hov"></g>`;
@@ -1182,9 +1327,9 @@ function drawChart(pts) {
     const lines = [p.date, `中位價 ${fmtPrice(p.median)}`, `成交 ${p.n} 筆　最低 ${fmtCompact(p.min)}`];
     const bw = 158, bh = 62, bx = px + 12 + bw < w ? px + 12 : px - 12 - bw, by = Math.max(4, Math.min(py - bh / 2, h - B - bh));
     hov.innerHTML = `<line x1="${px}" x2="${px}" y1="${T - 8}" y2="${h - B}" stroke="#AEB7C4" stroke-dasharray="3 3"/>
-      <circle cx="${px}" cy="${py}" r="7" fill="none" stroke="#E0661A" stroke-width="2"/>
-      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#1A2238" stroke="#3C4A6E"/>
-      ${lines.map((t, k) => `<text x="${bx + 10}" y="${by + 18 + k * 17}" font-size="12" fill="${k ? "#F2F4F8" : "#AEB8CC"}">${esc(t)}</text>`).join("")}`;
+      <circle cx="${px}" cy="${py}" r="7" fill="none" stroke="#FF4F9A" stroke-width="2"/>
+      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#241634" stroke="#4E3466"/>
+      ${lines.map((t, k) => `<text x="${bx + 10}" y="${by + 18 + k * 17}" font-size="12" fill="${k ? "#F7F1FA" : "#C9B6D6"}">${esc(t)}</text>`).join("")}`;
   };
   svg.onpointerdown = svg.onpointermove = show;
   svg.onpointerleave = () => { hov.innerHTML = ""; };
@@ -1261,6 +1406,11 @@ function bind() {
   $("#q").addEventListener("search", doSearch);
   $("#qgo").onclick = doSearch;
   $("#mmore").onclick = () => { S.mk.shown += 40; renderMarket(); };
+  $("#conds").addEventListener("click", e => {
+    if (e.target.closest("#add-cond")) return openCondSheet();
+    const del = e.target.closest("[data-del]");
+    if (del) { S.mk.conds = S.mk.conds.filter((_, i) => i !== Number(del.dataset.del)); applyFilters(); }
+  });
   $("#mlist").addEventListener("click", e => {
     const c = e.target.closest("[data-i]"); if (!c || !S.mk.rows) return;
     const r = S.mk.rows[Number(c.dataset.i)]; if (r) openDetail(r.it.key, r.l.id);

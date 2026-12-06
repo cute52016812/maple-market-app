@@ -1,4 +1,4 @@
-// ───────── 交易所看盤（手機版）介面 ─────────
+// ───────── 5278神秘交易所（手機版）介面 ─────────
 // App 以 https://rebirth-market.vercel.app/app/ 為網址載入這個頁面，所以 /data/… 與物品圖示都是同網域。
 
 const APP_VERSION = "__VERSION__";
@@ -89,13 +89,22 @@ const S = {
   log: store.get("mmv.log", []),
   notice: store.get("mmv2.notice", ""),
   rt: {}, tab: "watch", nextAt: 0, refreshing: false, timer: null, due: false, alertMsg: "",
-  mk: Object.assign({ q: "", job: "", cat: "", grade: "", sort: "price", hot: "watt" }, store.get("mmv2.filters", {}),
+  mk: Object.assign({ q: "", job: "", cat: "", grade: "", sort: "price", hot: "watt", conds: [] }, store.get("mmv2.filters", {}),
     { shown: 40, rows: null, busy: false, err: "" }),
   detail: null, sheet: null,
 };
 const saveWatch = () => store.set("mmv2.watch", S.watch);
 const saveSet = () => store.set("mmv.settings", S.set);
-const saveFilters = () => { const { q, job, cat, grade, sort, hot } = S.mk; store.set("mmv2.filters", { q, job, cat, grade, sort, hot }); };
+const saveFilters = () => { const { q, job, cat, grade, sort, hot, conds } = S.mk; store.set("mmv2.filters", { q, job, cat, grade, sort, hot, conds }); };
+
+// 潛能文字，符合目前條件的那幾排用黃色標起來
+function potentialHtml(l) {
+  const pots = (S.mk.conds || []).filter(c => c.kind === "pot");
+  return (l.lines || []).map(x => {
+    const t = esc(x.text.replace(/\s*:\s*/, ""));
+    return pots.some(c => lineMatches(x, c)) ? `<mark class="hl">${t}</mark>` : t;
+  }).join("／");
+}
 const findWatch = key => (S.watch || []).find(w => w.key === key);
 
 function toast(text) {
@@ -348,16 +357,80 @@ function lcardHtml(r, i) {
     <div class="lc-main">
       <div class="lc-top"><span class="lc-name">${esc(it.name)}</span>${gtag(l.grade)}</div>
       <div class="lc-sub">${esc(slotLabel(it))}${it.level ? ` Lv${it.level}` : ""}　${esc(l.seller || "")}</div>
-      ${l.lines && l.lines.length ? `<div class="lc-pot">${esc(potentialText(l))}</div>` : ""}
+      ${l.lines && l.lines.length ? `<div class="lc-pot">${potentialHtml(l)}</div>` : ""}
       ${hot ? `<div class="lc-hot">重點 ${esc(hot)}</div>` : ""}
     </div>
     <div class="lc-side"><div class="lc-price num">${fmtCompact(l.price)}</div>${dealTag(r.deal)}</div>
   </button>`;
 }
 
+function renderConds() {
+  const cs = S.mk.conds || [];
+  $("#conds").innerHTML = cs.map((c, i) => `<span class="cond">${esc(condLabel(c))}<button data-del="${i}" aria-label="刪除這個條件">×</button></span>`).join("")
+    + `<button class="add-cond" id="add-cond">＋ 潛能／素質條件</button>`;
+}
+
+// 新增條件的面板
+function openCondSheet() {
+  const st = { kind: "pot", stat: "int", type: "pct", value: "", cmp: "gte", lines: 1, err: "" };
+  const chips = (opts, cur, attr, disabled = () => false) => opts.map(([v, t]) =>
+    `<button class="chip${String(v) === String(cur) ? " on" : ""}" ${attr}="${v}"${disabled(v) ? " disabled" : ""}>${t}</button>`).join("");
+  const draft = () => {
+    const c = { kind: st.kind, stat: st.stat };
+    if (st.kind === "base") c.value = Number(st.value) || 0;
+    else Object.assign(c, { type: PCT_ONLY.has(st.stat) ? "pct" : st.type, value: st.value === "" ? null : Number(st.value), cmp: st.cmp, lines: st.lines });
+    return c;
+  };
+  const body = () => {
+    const pot = st.kind === "pot", pctOnly = PCT_ONLY.has(st.stat);
+    return `<h3>新增條件</h3>
+      <div class="pick">${chips([["pot", "潛能"], ["base", "素質"]], st.kind, "data-k")}</div>
+      <label class="lbl">${pot ? "潛能屬性" : "素質屬性"}</label>
+      <div class="pick">${chips(pot ? POT_STATS : BASE_STATS, st.stat, "data-s")}</div>
+      ${pot ? `<label class="lbl">數值類型</label>
+      <div class="pick">${chips([["pct", "%"], ["flat", "固定值"], ["any", "都算"]], pctOnly ? "pct" : st.type, "data-t", v => pctOnly && v !== "pct")}</div>` : ""}
+      <label class="lbl">${pot ? "每一排的數值（可以留空）" : "最少要多少"}</label>
+      <div class="valrow"><input id="c-val" inputmode="numeric" placeholder="${pot ? "例如 6" : "例如 80"}" value="${esc(st.value)}">
+        ${pot ? `<div class="pick" style="margin:0">${chips([["gte", "以上"], ["eq", "剛好"]], st.cmp, "data-c")}</div>` : "<span>以上</span>"}</div>
+      ${pot ? `<label class="lbl">幾排要符合</label>
+      <div class="pick">${chips([[1, "至少 1 排"], [2, "至少 2 排"], [3, "3 排都是"]], st.lines, "data-n")}</div>` : ""}
+      <div class="preview" id="c-prev">${esc(condLabel(draft()))}</div>
+      <div class="err">${esc(st.err)}</div>
+      <div class="actions"><button class="btn" data-a="no">取消</button><button class="btn primary" data-a="ok">加入條件</button></div>`;
+  };
+  openSheet(body(), {
+    onMount(sh) {
+      const redraw = () => { sh.innerHTML = `<div class="grab"></div>${body()}`; };
+      sh.addEventListener("input", e => {
+        if (e.target.id !== "c-val") return;
+        st.value = e.target.value.replace(/[^\d.]/g, "");
+        sh.querySelector("#c-prev").textContent = condLabel(draft());
+      });
+      sh.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b || b.disabled) return;
+        const d = b.dataset;
+        if (d.k) { st.kind = d.k; st.stat = d.k === "pot" ? "int" : "watt"; st.value = ""; st.err = ""; }
+        else if (d.s) st.stat = d.s;
+        else if (d.t) st.type = d.t;
+        else if (d.c) st.cmp = d.c;
+        else if (d.n) st.lines = Number(d.n);
+        else if (d.a === "no") return closeSheet();
+        else if (d.a === "ok") {
+          if (st.kind === "base" && !(Number(st.value) > 0)) { st.err = "素質條件要填最少多少，例如 80"; redraw(); return; }
+          S.mk.conds = [...(S.mk.conds || []), draft()];
+          closeSheet(); applyFilters(); toast("已加入條件");
+          return;
+        } else return;
+        redraw();
+      });
+    },
+  });
+}
+
 function renderMarket() {
   const mk = S.mk;
   $("#q").value = mk.q;
+  renderConds();
   document.querySelectorAll("#jobs .chip").forEach(c => c.classList.toggle("on", c.dataset.job === mk.job));
   if (mk.err) {
     $("#msum").hidden = true; $("#mmore").hidden = true;
@@ -378,7 +451,7 @@ function renderMarket() {
     <div><b class="num">${sm.cheap}</b><span>便宜 25% 以上</span></div>`;
   $("#mlist").innerHTML = mk.rows.length
     ? mk.rows.slice(0, mk.shown).map(lcardHtml).join("")
-    : `<div class="empty card"><strong>沒有符合的掛單</strong>換個關鍵字，或把篩選條件放寬一點。</div>`;
+    : `<div class="empty card"><strong>沒有符合的掛單</strong>換個關鍵字，或把篩選條件放寬一點${(mk.conds || []).length ? "（可以點條件旁邊的 × 刪掉）" : ""}。</div>`;
   $("#mmore").hidden = mk.rows.length <= mk.shown;
   $("#mmore").textContent = `顯示更多（還有 ${(mk.rows.length - mk.shown).toLocaleString("en-US")} 筆）`;
   const m = src.market;
@@ -485,7 +558,7 @@ function renderDetailBody() {
         const hot = hotLabel(l, S.mk.hot);
         return `<button class="lrow" data-row="${esc(l.id)}">
           <div class="ltop"><span class="lprice num">${fmtCompact(l.price)}</span>${gtag(l.grade)}${dealTag(dealPct(l, it))}<span class="lseller">${esc(l.seller || "")}</span></div>
-          ${l.lines && l.lines.length ? `<div class="lstats">${esc(potentialText(l))}</div>` : ""}
+          ${l.lines && l.lines.length ? `<div class="lstats">${potentialHtml(l)}</div>` : ""}
           <div class="lmeta">${hot ? `<span>${esc(hot)}</span>` : ""}<span>${esc(upgradeText(l))}</span><span>上架 ${fmtTime(l.listedAt)}</span></div>
         </button>`;
       }).join("")}</div>` : `<div class="empty card"><strong>目前沒有人在賣</strong>加入關注後，有人上架就會在清單裡看到。</div>`);
@@ -557,11 +630,11 @@ function drawChart(pts) {
     <text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#6E7787">${esc(fmtCompact(v))}</text>`).join("");
   if (n > 1) {
     const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join("");
-    s += `<path d="${line}L${xy[n - 1][0]},${h - B}L${xy[0][0]},${h - B}Z" fill="#FCE9DC"/>`;
-    s += `<path d="${line}" fill="none" stroke="#E0661A" stroke-width="2" stroke-linejoin="round"/>`;
+    s += `<path d="${line}L${xy[n - 1][0]},${h - B}L${xy[0][0]},${h - B}Z" fill="#FFE0EE"/>`;
+    s += `<path d="${line}" fill="none" stroke="#FF4F9A" stroke-width="2" stroke-linejoin="round"/>`;
   }
   const every = Math.max(1, Math.ceil(n / 6));   // 日期標籤不要擠在一起
-  s += xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${n > 20 ? 3 : 4}" fill="#E0661A" stroke="#fff" stroke-width="1.5"/>
+  s += xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${n > 20 ? 3 : 4}" fill="#FF4F9A" stroke="#fff" stroke-width="1.5"/>
     ${(n - 1 - i) % every === 0 ? `<text x="${x}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#6E7787">${esc(pts[i].date.slice(5).replace("-", "/"))}</text>` : ""}`).join("");
   const [lx, ly] = xy[n - 1];
   s += `<text x="${lx}" y="${ly - 10}" text-anchor="end" font-size="12" font-weight="700" fill="#1E2533">${esc(fmtCompact(vals[n - 1]))}</text><g id="hov"></g>`;
@@ -575,9 +648,9 @@ function drawChart(pts) {
     const lines = [p.date, `中位價 ${fmtPrice(p.median)}`, `成交 ${p.n} 筆　最低 ${fmtCompact(p.min)}`];
     const bw = 158, bh = 62, bx = px + 12 + bw < w ? px + 12 : px - 12 - bw, by = Math.max(4, Math.min(py - bh / 2, h - B - bh));
     hov.innerHTML = `<line x1="${px}" x2="${px}" y1="${T - 8}" y2="${h - B}" stroke="#AEB7C4" stroke-dasharray="3 3"/>
-      <circle cx="${px}" cy="${py}" r="7" fill="none" stroke="#E0661A" stroke-width="2"/>
-      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#1A2238" stroke="#3C4A6E"/>
-      ${lines.map((t, k) => `<text x="${bx + 10}" y="${by + 18 + k * 17}" font-size="12" fill="${k ? "#F2F4F8" : "#AEB8CC"}">${esc(t)}</text>`).join("")}`;
+      <circle cx="${px}" cy="${py}" r="7" fill="none" stroke="#FF4F9A" stroke-width="2"/>
+      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#241634" stroke="#4E3466"/>
+      ${lines.map((t, k) => `<text x="${bx + 10}" y="${by + 18 + k * 17}" font-size="12" fill="${k ? "#F7F1FA" : "#C9B6D6"}">${esc(t)}</text>`).join("")}`;
   };
   svg.onpointerdown = svg.onpointermove = show;
   svg.onpointerleave = () => { hov.innerHTML = ""; };
@@ -654,6 +727,11 @@ function bind() {
   $("#q").addEventListener("search", doSearch);
   $("#qgo").onclick = doSearch;
   $("#mmore").onclick = () => { S.mk.shown += 40; renderMarket(); };
+  $("#conds").addEventListener("click", e => {
+    if (e.target.closest("#add-cond")) return openCondSheet();
+    const del = e.target.closest("[data-del]");
+    if (del) { S.mk.conds = S.mk.conds.filter((_, i) => i !== Number(del.dataset.del)); applyFilters(); }
+  });
   $("#mlist").addEventListener("click", e => {
     const c = e.target.closest("[data-i]"); if (!c || !S.mk.rows) return;
     const r = S.mk.rows[Number(c.dataset.i)]; if (r) openDetail(r.it.key, r.l.id);

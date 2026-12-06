@@ -139,6 +139,53 @@ function upgradeText(listing) {
   return out.join("　");
 }
 
+// ───────── 潛能／素質條件 ─────────
+// 潛能條件：{kind:"pot", stat:"int", type:"pct"|"flat"|"any", value:6|null, cmp:"gte"|"eq", lines:1|2|3}
+//   例：有一排剛好 智力6% → {stat:"int", type:"pct", value:6, cmp:"eq", lines:1}
+//       三排都是智力     → {stat:"int", type:"any", value:null, lines:3}
+// 素質條件：{kind:"base", stat:"watt", value:80} → 基本素質 攻擊力 ≥ 80
+const POT_STATS = [["int", "智力"], ["luk", "幸運"], ["dex", "敏捷"], ["str", "力量"], ["all", "全屬性"],
+  ["watt", "攻擊力"], ["matt", "魔法攻擊力"], ["boss", "BOSS 傷害"], ["ied", "無視防禦"], ["crit", "爆擊率"],
+  ["critwound", "爆擊傷害"], ["hp", "最大HP"], ["mp", "最大MP"], ["hpsteal", "HP 吸收"], ["mpsteal", "MP 吸收"]];
+const PCT_ONLY = new Set(["boss", "ied", "crit", "critwound", "hpsteal", "mpsteal"]);
+const BASE_STATS = [["int", "智力"], ["luk", "幸運"], ["dex", "敏捷"], ["str", "力量"], ["watt", "攻擊力"],
+  ["matt", "魔法攻擊力"], ["def", "物理防禦力"], ["mdef", "魔法防禦力"], ["hp", "HP"], ["mp", "MP"],
+  ["acc", "命中率"], ["eva", "迴避率"], ["speed", "移動速度"], ["jump", "跳躍力"], ["upgrades", "可上卷次數"]];
+
+function lineMatches(line, c) {
+  if (!line || !line.stat) return false;
+  const isPct = line.stat.endsWith("%"), base = isPct ? line.stat.slice(0, -1) : line.stat;
+  if (base !== c.stat) return false;
+  if (c.type === "pct" && !isPct) return false;
+  if (c.type === "flat" && isPct) return false;
+  if (c.value != null && c.value !== "") {
+    const v = Number(line.value), want = Number(c.value);
+    if (c.cmp === "eq" ? v !== want : v < want) return false;
+  }
+  return true;
+}
+
+function baseValue(listing, stat) {
+  if (stat === "upgrades") return Number(listing.upgrades) || 0;
+  return Number((listing.stats || {})[stat] ?? (listing.other || {})[stat]) || 0;
+}
+
+function condMatches(listing, c) {
+  if (c.kind === "base") return baseValue(listing, c.stat) >= Number(c.value || 0);
+  const n = (listing.lines || []).filter(l => lineMatches(l, c)).length;
+  return n >= (Number(c.lines) || 1);
+}
+
+function condLabel(c) {
+  const name = ((c.kind === "base" ? BASE_STATS : POT_STATS).find(s => s[0] === c.stat) || [c.stat, c.stat])[1];
+  if (c.kind === "base") return `素質 ${name} ${c.value || 0} 以上`;
+  const unit = c.type === "pct" ? "%" : "";
+  const kind = c.type === "pct" ? "%" : c.type === "flat" ? "（固定值）" : "";
+  const val = c.value != null && c.value !== "" ? (c.cmp === "eq" ? ` 剛好 ${c.value}${unit}` : ` ${c.value}${unit} 以上`) : kind;
+  const lines = Number(c.lines) >= 3 ? "三排都是" : Number(c.lines) === 2 ? "至少兩排" : "有一排";
+  return `${lines} ${name}${val}`;
+}
+
 // ───────── 篩選與排序（交易所分頁） ─────────
 function filterListings(market, f) {
   const items = market.items || {};
@@ -150,6 +197,7 @@ function filterListings(market, f) {
     if (f.cat && it.category !== f.cat) continue;
     if (!itemForJob(it, f.job)) continue;
     if (!itemMatches(it, f.q)) continue;
+    if (f.conds && f.conds.length && !f.conds.every(c => condMatches(l, c))) continue;
     out.push({ l, it, deal: dealPct(l, it), hot: hotValue(l, f.hot || "watt") });
   }
   const by = {
@@ -224,6 +272,6 @@ function niceTicks(lo, hi, n = 3) {
 if (typeof module !== "undefined") {
   module.exports = { fmtPrice, fmtShort, fmtCompact, withShort, parsePrice, fmtTime, norm, slotLabel, jobsLabel,
     itemMatches, itemForJob, gradeSales, totalSold, dealPct, hotValue, hotLabel, potentialText, pctText, upgradeText,
-    filterListings, summarize, parseItemFile, cheapestListing, gradeTable, dailySeries, migrateWatch, niceTicks,
+    filterListings, summarize, lineMatches, condMatches, condLabel, baseValue, POT_STATS, BASE_STATS, PCT_ONLY, parseItemFile, cheapestListing, gradeTable, dailySeries, migrateWatch, niceTicks,
     GRADE_ZH, CAT_ZH, SLOT_ZH, JOBS, CATS, GRADES, SORTS, HOTS, BASE_ZH };
 }
