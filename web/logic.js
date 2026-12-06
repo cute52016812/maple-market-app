@@ -1,9 +1,9 @@
 // ───────── 交易所看盤（手機版）核心邏輯 ─────────
 // 資料來源：玩樂宇宙大解密 rebirth-market.vercel.app（裝備掛單、成交行情、中文潛能）
 
-const MIN_INTERVAL = 3;
+const MIN_INTERVAL = 1;                // 網站的即時來源大約每 1～1.5 分鐘更新一次
 const REQUEST_GAP = 300;
-const MARKET_TTL = 10 * 60 * 1000;     // 整包市場資料在記憶體留 10 分鐘
+const MARKET_TTL = 2 * 60 * 1000;      // 整包市場資料在記憶體留 2 分鐘
 
 const GRADE_ZH = { 0: "無潛能", 1: "特殊", 2: "稀有", 3: "罕見" };
 const CAT_ZH = { EQUIPMENT_WEAPON: "武器", EQUIPMENT_ARMOUR: "防具", EQUIPMENT_ACCESSORY: "飾品" };

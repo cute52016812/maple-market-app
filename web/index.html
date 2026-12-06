@@ -54,8 +54,14 @@
   <section id="view-settings" hidden>
     <div class="card setting">
       <h4>自動刷新間隔</h4>
-      <p>App 開著的時候，每隔多久自動查一次關注清單。</p>
+      <p>App 開著的時候，每隔多久自動更新關注清單和正在看的裝備。網站的即時資料大約每 1～1.5 分鐘更新一次，所以 1 分鐘就是最即時的了。</p>
       <div class="chips" id="intervals"></div>
+    </div>
+    <div class="card setting">
+      <div class="toggle-row">
+        <div><h4>交易所分頁也自動刷新</h4><p style="margin:0">開著交易所分頁時，至少每 2 分鐘換一次新資料。每次大約用掉 1MB 流量，用行動網路的話可以關掉。</p></div>
+        <button class="switch" id="automk" role="switch" aria-label="交易所分頁也自動刷新"></button>
+      </div>
     </div>
     <div class="card setting">
       <div class="toggle-row">

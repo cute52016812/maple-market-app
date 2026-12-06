@@ -85,7 +85,7 @@ class Source {
 const src = new Source();
 const S = {
   watch: store.get("mmv2.watch", null),   // [{key, name, icon, target, minGrade, last}]
-  set: Object.assign({ interval: 5, vibrate: true }, store.get("mmv.settings", {})),
+  set: Object.assign({ interval: 1, vibrate: true, autoMarket: true }, store.get("mmv.settings", {})),
   log: store.get("mmv.log", []),
   notice: store.get("mmv2.notice", ""),
   rt: {}, tab: "watch", nextAt: 0, refreshing: false, timer: null, due: false, alertMsg: "",
@@ -93,6 +93,7 @@ const S = {
     { shown: 40, rows: null, busy: false, err: "" }),
   detail: null, sheet: null,
 };
+if (!store.get("mmv3.fast", false)) { S.set.interval = 1; store.set("mmv.settings", S.set); store.set("mmv3.fast", true); }
 const saveWatch = () => store.set("mmv2.watch", S.watch);
 const saveSet = () => store.set("mmv.settings", S.set);
 const saveFilters = () => { const { q, job, cat, grade, sort, hot, conds } = S.mk; store.set("mmv2.filters", { q, job, cat, grade, sort, hot, conds }); };
@@ -223,6 +224,8 @@ async function refreshAll() {
     }
     saveWatch();
     setSourceStatus(anyErr && !src.mode ? anyErr : null);
+    if (S.detail && S.detail.listings) loadDetail(true);   // 明細頁開著就順便更新（不清空畫面）
+    if (S.tab === "market" && S.set.autoMarket && src.market && Date.now() - src.marketAt >= MARKET_TTL) loadMarket(true);
   } finally { setRefreshing(false); scheduleNext(); }
 }
 
@@ -470,14 +473,19 @@ function applyFilters() {
 async function loadMarket(force) {
   const mk = S.mk;
   if (mk.busy) return;
+  const quiet = !!src.market, y = window.scrollY, shown = mk.shown;
   mk.busy = true; mk.err = "";
   if (!src.market) renderMarket();
   try {
     await src.marketData(force);
     setSourceStatus();
-    applyFilters();
-  } catch (e) { mk.err = e.message; setSourceStatus(e); renderMarket(); }
-  finally { mk.busy = false; }
+    if (quiet) {   // 已經有畫面：換新資料但維持原本位置
+      mk.rows = filterListings(src.market, mk); mk.shown = shown; renderMarket(); window.scrollTo(0, y);
+    } else applyFilters();
+  } catch (e) {
+    if (quiet) toast(`交易所資料更新失敗：${e.message}`);
+    else { mk.err = e.message; setSourceStatus(e); renderMarket(); }
+  } finally { mk.busy = false; }
 }
 
 // ───────── 明細頁 ─────────
@@ -520,10 +528,11 @@ function renderDetailSeg() {
     .map(([k, t]) => `<button data-seg="${k}" class="${d.tab === k ? "on" : ""}">${t}</button>`).join("");
 }
 
-async function loadDetail() {
+async function loadDetail(quiet) {
   const d = S.detail;
   if (!d) return;
   d.err = "";
+  const keepScroll = quiet ? $("#detail").scrollTop : 0;
   try {
     const f = await src.item(d.key);
     if (S.detail !== d) return;
@@ -532,7 +541,10 @@ async function loadDetail() {
     setSourceStatus();
   } catch (e) { if (S.detail === d) d.err = e.message; }
   if (S.detail !== d) return;
+  if (quiet && d.err) { d.err = ""; return; }   // 背景更新失敗就保留舊畫面
+  if (quiet && S.sheet) { renderDetailHead(); return; }   // 正在看某一筆的素質時不要打斷
   renderDetailHead(); renderDetailSeg(); renderDetailBody();
+  if (quiet) $("#detail").scrollTop = keepScroll;
   if (d.focusId) {   // 從交易所點進來：直接打開那一筆的素質
     const l = (d.listings || []).find(x => x.id === d.focusId);
     d.focusId = null;
@@ -677,9 +689,10 @@ function closeSheet() {
 // ───────── 設定 ─────────
 function renderSettings() {
   document.querySelectorAll("#intervals .chip").forEach(c => c.classList.toggle("on", Number(c.dataset.min) === Number(S.set.interval)));
-  const sw = $("#vib");
-  sw.classList.toggle("on", !!S.set.vibrate); sw.setAttribute("aria-checked", S.set.vibrate ? "true" : "false");
-  $("#src-note").textContent = src.mode === "live" ? "目前讀的是即時來源，大約幾分鐘更新一次。"
+  for (const [id, on] of [["#vib", S.set.vibrate], ["#automk", S.set.autoMarket]]) {
+    const sw = $(id); sw.classList.toggle("on", !!on); sw.setAttribute("aria-checked", on ? "true" : "false");
+  }
+  $("#src-note").textContent = src.mode === "live" ? "目前讀的是即時來源，大約每 1～1.5 分鐘更新一次。"
     : src.mode === "static" ? "即時來源暫時連不上，目前讀的是每小時更新的備份。" : "還沒讀過資料。";
   $("#ver").textContent = APP_VERSION;
 }
@@ -753,12 +766,13 @@ function bind() {
     if (row) { const l = d.listings.find(x => x.id === row.dataset.row); if (l) showTip(l); }
   });
 
-  $("#intervals").innerHTML = [3, 5, 10, 15, 30].map(m => `<button class="chip" data-min="${m}">${m} 分鐘</button>`).join("");
+  $("#intervals").innerHTML = [1, 2, 3, 5, 10].map(m => `<button class="chip" data-min="${m}">${m === 1 ? "1 分鐘（即時）" : `${m} 分鐘`}</button>`).join("");
   $("#intervals").addEventListener("click", e => {
     const c = e.target.closest("[data-min]"); if (!c) return;
     S.set.interval = Number(c.dataset.min); saveSet(); renderSettings(); scheduleNext(); tickSubline();
   });
   $("#vib").onclick = () => { S.set.vibrate = !S.set.vibrate; saveSet(); renderSettings(); };
+  $("#automk").onclick = () => { S.set.autoMarket = !S.set.autoMarket; saveSet(); renderSettings(); };
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && (S.due || (S.nextAt && Date.now() >= S.nextAt))) { S.due = false; refreshAll(); }
   });
