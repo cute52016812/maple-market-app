@@ -1,7 +1,7 @@
 // ───────── 交易所看盤（手機版）核心邏輯 ─────────
 // 資料來源：玩樂宇宙大解密 rebirth-market.vercel.app（裝備掛單、成交行情、中文潛能）
 
-const MIN_INTERVAL = 1;                // 網站的即時來源大約每 1～1.5 分鐘更新一次
+const MIN_INTERVAL = 1;                // 網站的即時來源大約每 1～2 分鐘更新一次
 const REQUEST_GAP = 300;
 const MARKET_TTL = 2 * 60 * 1000;      // 整包市場資料在記憶體留 2 分鐘
 

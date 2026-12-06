@@ -692,7 +692,7 @@ function renderSettings() {
   for (const [id, on] of [["#vib", S.set.vibrate], ["#automk", S.set.autoMarket]]) {
     const sw = $(id); sw.classList.toggle("on", !!on); sw.setAttribute("aria-checked", on ? "true" : "false");
   }
-  $("#src-note").textContent = src.mode === "live" ? "目前讀的是即時來源，大約每 1～1.5 分鐘更新一次。"
+  $("#src-note").textContent = src.mode === "live" ? "目前讀的是即時來源，大約每 1～2 分鐘更新一次。"
     : src.mode === "static" ? "即時來源暫時連不上，目前讀的是每小時更新的備份。" : "還沒讀過資料。";
   $("#ver").textContent = APP_VERSION;
 }

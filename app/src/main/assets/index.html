@@ -368,7 +368,7 @@ mark.hl { background: #FFE15C; color: inherit; border-radius: 3px; padding: 0 2p
   <section id="view-settings" hidden>
     <div class="card setting">
       <h4>自動刷新間隔</h4>
-      <p>App 開著的時候，每隔多久自動更新關注清單和正在看的裝備。網站的即時資料大約每 1～1.5 分鐘更新一次，所以 1 分鐘就是最即時的了。</p>
+      <p>App 開著的時候，每隔多久自動更新關注清單和正在看的裝備。網站的即時資料大約每 1～2 分鐘更新一次，所以 1 分鐘就是最即時的了。</p>
       <div class="chips" id="intervals"></div>
     </div>
     <div class="card setting">
@@ -408,7 +408,7 @@ mark.hl { background: #FFE15C; color: inherit; border-radius: 3px; padding: 0 2p
 <script>// ───────── 交易所看盤（手機版）核心邏輯 ─────────
 // 資料來源：玩樂宇宙大解密 rebirth-market.vercel.app（裝備掛單、成交行情、中文潛能）
 
-const MIN_INTERVAL = 1;                // 網站的即時來源大約每 1～1.5 分鐘更新一次
+const MIN_INTERVAL = 1;                // 網站的即時來源大約每 1～2 分鐘更新一次
 const REQUEST_GAP = 300;
 const MARKET_TTL = 2 * 60 * 1000;      // 整包市場資料在記憶體留 2 分鐘
 
@@ -1377,7 +1377,7 @@ function renderSettings() {
   for (const [id, on] of [["#vib", S.set.vibrate], ["#automk", S.set.autoMarket]]) {
     const sw = $(id); sw.classList.toggle("on", !!on); sw.setAttribute("aria-checked", on ? "true" : "false");
   }
-  $("#src-note").textContent = src.mode === "live" ? "目前讀的是即時來源，大約每 1～1.5 分鐘更新一次。"
+  $("#src-note").textContent = src.mode === "live" ? "目前讀的是即時來源，大約每 1～2 分鐘更新一次。"
     : src.mode === "static" ? "即時來源暫時連不上，目前讀的是每小時更新的備份。" : "還沒讀過資料。";
   $("#ver").textContent = APP_VERSION;
 }
