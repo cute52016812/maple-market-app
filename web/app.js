@@ -11,6 +11,7 @@ const store = {
 };
 const ICON = {
   list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>',
+  goods: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h11a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h12"/><path d="M9 8h6M9 11h4"/></svg>',
   market: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>',
@@ -99,10 +100,79 @@ class Source {
     return this.homeP;
   }
   async item(key) { return parseItemFile(await this.get(`item/${encodeURIComponent(key)}.json`), key); }
+  // 即時來源沒有的檔案（楓幣匯率、道具清單）直接讀網站上的
+  rateData(force) {
+    if (!force && this.rate && Date.now() - this.rateAt < MARKET_TTL) return Promise.resolve(this.rate);
+    if (!this.rateP) {
+      this.rateP = this.json("/data/rate.json")
+        .then(r => { this.rate = r; this.rateAt = Date.now(); return r; })
+        .finally(() => { this.rateP = null; });
+    }
+    return this.rateP;
+  }
   modeText() { return this.mode === "live" ? "即時來源" : this.mode === "static" ? "每小時備份" : ""; }
 }
 
 const src = new Source();
+
+// ───────── 官方交易所（rebirth-maple.com）：技能書、卷軸的即時資料 ─────────
+// 官方網站不讓別的網站直接讀，所以 App 在頁面裡放一個看不見的「橋」：
+// 手機版把 https://rebirth-maple.com/__5278/bridge.html 換成 App 自帶的小頁面，
+// 它跟官方網站同一個來源，可以照常讀官方 API，再用 postMessage 把結果傳回來。
+const OFFICIAL = "https://rebirth-maple.com";
+class Official {
+  constructor() { this.frame = null; this.ready = null; this.seq = 0; this.wait = new Map(); this.chain = Promise.resolve(); this.last = 0; }
+  boot() {
+    if (this.ready) return this.ready;
+    this.ready = new Promise((res, rej) => {
+      const t = setTimeout(() => rej(new SrcError("連不上官方交易所")), 15000);
+      this.onMsg = e => {
+        if (e.origin !== OFFICIAL || !e.data || typeof e.data !== "object") return;
+        const m = e.data;
+        if (m.type === "ready") { clearTimeout(t); res(); return; }
+        const w = this.wait.get(m.id); if (!w) return;
+        this.wait.delete(m.id); clearTimeout(w.t);
+        if (m.ok) w.res(m.body); else w.rej(new SrcError(m.status ? `官方交易所回應錯誤（HTTP ${m.status}）` : "連不上官方交易所"));
+      };
+      window.addEventListener("message", this.onMsg);
+      const f = document.createElement("iframe");
+      f.src = `${OFFICIAL}/__5278/bridge.html`; f.title = "官方交易所資料"; f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
+      f.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
+      document.body.appendChild(f); this.frame = f;
+    }).catch(e => {
+      window.removeEventListener("message", this.onMsg);
+      if (this.frame) this.frame.remove();
+      this.frame = null; this.ready = null;
+      throw e;
+    });
+    return this.ready;
+  }
+  raw(path, timeout = 20000) {
+    const p = this.chain.then(async () => {
+      await this.boot();
+      const wait = REQUEST_GAP - (Date.now() - this.last);
+      if (wait > 0) await sleep(wait);
+      try {
+        return await new Promise((res, rej) => {
+          const id = ++this.seq, t = setTimeout(() => { this.wait.delete(id); rej(new SrcError("官方交易所連線逾時")); }, timeout);
+          this.wait.set(id, { res, rej, t });
+          this.frame.contentWindow.postMessage({ id, path }, OFFICIAL);
+        });
+      } finally { this.last = Date.now(); }
+    });
+    this.chain = p.catch(() => {});
+    return p;
+  }
+  async api(path, params) {
+    const q = new URLSearchParams(Object.entries(params || {}).filter(([, v]) => v != null && v !== "")).toString();
+    let j;
+    try { j = JSON.parse(await this.raw(`/api/marketplace/${path}${q ? `?${q}` : ""}`)); }
+    catch (e) { if (e instanceof SrcError) throw e; throw new SrcError("官方交易所的資料看不懂，可能改版了"); }
+    if (!j || j.code !== "SUCCESS") throw new SrcError(`官方交易所：${(j && j.message) || "沒有回應"}`);
+    return j.data || {};
+  }
+}
+const official = new Official();
 const S = {
   watch: store.get("mmv2.watch", null),   // [{key, name, icon, target, minGrade, last}]
   set: Object.assign({ interval: 1, vibrate: true, autoMarket: true }, store.get("mmv.settings", {})),
@@ -112,7 +182,10 @@ const S = {
   home: { busy: false, err: "", list: "turnover" },
   mk: Object.assign({ q: "", job: "", cat: "", grade: "", sort: "price", hot: "watt", conds: [], dealOnly: false }, store.get("mmv2.filters", {}),
     { shown: 40, rows: null, busy: false, err: "" }),
-  detail: null, sheet: null,
+  detail: null, sheet: null, gd: null,
+  goods: Object.assign({ kind: "book", q: "", rate: "", lv: "", sort: "price" }, store.get("mmv5.goods", {}),
+    { list: null, rows: null, at: 0, busy: false, err: "", fallback: null, shown: 40 }),
+  rate: { busy: false, err: "", chart: "rate", range: 30, yi: "1", twd: "100" },
 };
 if (!store.get("mmv3.fast", false)) { S.set.interval = 1; store.set("mmv.settings", S.set); store.set("mmv3.fast", true); }
 const saveWatch = () => store.set("mmv2.watch", S.watch);
@@ -145,11 +218,15 @@ function setSourceStatus(err) {
 // ───────── 分頁 ─────────
 function showTab(tab) {
   S.tab = tab;
-  for (const v of ["watch", "home", "market", "settings"]) $(`#view-${v}`).hidden = v !== tab;
+  for (const v of ["watch", "home", "market", "goods", "settings"]) $(`#view-${v}`).hidden = v !== tab;
   document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   window.scrollTo(0, 0);
   if (tab === "market" && !S.mk.rows && !S.mk.busy) loadMarket();
-  if (tab === "home") { if (!src.home || Date.now() - src.homeAt >= MARKET_TTL) loadHome(); else renderHome(); }
+  if (tab === "home") {
+    if (!src.home || Date.now() - src.homeAt >= MARKET_TTL) loadHome(); else renderHome();
+    if (!src.rate || Date.now() - src.rateAt >= MARKET_TTL) loadRate(); else renderRate();
+  }
+  if (tab === "goods") loadGoods();
   if (tab === "settings") renderSettings();
 }
 
@@ -247,6 +324,9 @@ async function refreshAll() {
     saveWatch();
     setSourceStatus(anyErr && !src.mode ? anyErr : null);
     if (S.detail && S.detail.listings) loadDetail(true);   // 明細頁開著就順便更新（不清空畫面）
+    if (S.gd && S.gd.listings && S.goods.fallback == null) loadGoodsDetail(true);
+    if (S.tab === "goods" && S.goods.list && Date.now() - S.goods.at >= GOODS_TTL) loadGoods(true);
+    if (S.tab === "home" && src.rate && Date.now() - src.rateAt >= MARKET_TTL) loadRate(true);
     if (S.tab === "market" && S.set.autoMarket && src.market && Date.now() - src.marketAt >= MARKET_TTL) loadMarket(true);
     if (S.tab === "home" && src.home && Date.now() - src.homeAt >= MARKET_TTL) loadHome(true);
   } finally { setRefreshing(false); scheduleNext(); }
@@ -856,13 +936,13 @@ function drawChart(svg, o) {
   let ticks = niceTicks(o.zero ? 0 : Math.max(0, lo - pad), hi + pad);
   if (ticks.length < 2) ticks = [Math.max(0, lo - pad), hi + pad];
   lo = ticks[0]; hi = ticks[ticks.length - 1];
-  const tickW = Math.max(...ticks.map(v => textW(fmtCompact(v))));
+  const tf = o.tickFmt || fmtCompact, tickW = Math.max(...ticks.map(v => textW(tf(v))));
   const L = Math.max(36, tickW + 12), R = 14, T = 18, B = 24;
   const X = i => L + (w - L - R) * (n > 1 ? i / (n - 1) : 0.5);
   const Y = v => T + (h - T - B) * (1 - (v - lo) / (hi - lo || 1));
   const path = pts => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
   let s = ticks.map(v => `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F3DDE8"/>
-    <text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#7A677D">${esc(fmtCompact(v))}</text>`).join("");
+    <text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#7A677D">${esc(tf(v))}</text>`).join("");
   if (prev) {
     const pp = prev.map((v, k) => [X(k + off), Y(v)]);
     if (pp.length > 1) s += `<path d="${path(pp)}" fill="none" stroke="#A898AC" stroke-width="1.5" stroke-dasharray="4 4" stroke-linejoin="round"/>`;
@@ -895,6 +975,342 @@ function drawChart(svg, o) {
   };
   svg.onpointerdown = svg.onpointermove = show;
   svg.onpointerleave = () => { hov.innerHTML = ""; };
+}
+
+// ───────── 道具分頁：技能書、卷軸 ─────────
+const GOODS_TTL = 2 * 60 * 1000;
+// 道具價格差一點就差很多（9,999 跟 10,699），一百萬以下顯示完整數字
+const fmtGoods = v => v == null ? "—" : Number(v) < 1e6 ? fmtPrice(v) : fmtCompact(v);
+const goodsTag = g => g.kind === "book"
+  ? `<span class="ktag book">${g.adv ? "進階書" : "技能書"}${g.level ? ` ${g.level}` : ""}</span>`
+  : `<span class="ktag scroll">${g.rate != null ? `${g.rate}%` : "卷軸"}</span>`;
+const saveGoods = () => { const { kind, q, rate, lv, sort } = S.goods; store.set("mmv5.goods", { kind, q, rate, lv, sort }); };
+
+// 中文名稱與圖示：先用大解密的道具清單（有圖示），找不到的再用官方的名稱對照表；存在手機一天
+async function goodsNames(items) {
+  const day = new Date().toISOString().slice(0, 10);
+  let cache = store.get("mmv5.names", null);
+  if (!cache || cache.day !== day) cache = { day, map: {}, loc: false };
+  if (!cache.vercel) {
+    try {
+      const g = await src.json("/data/goods.json");
+      for (const it of g.items || []) if (it.nameKo) cache.map[norm(it.nameKo)] = [it.name, it.nameEn || "", it.icon || ""];
+      cache.vercel = true;
+    } catch (e) { /* 沒圖示也能用 */ }
+  }
+  const missing = (items || []).filter(i => goodsKindOf(i) && !cache.map[norm(i.itemName)]);
+  if (missing.length && !cache.loc) {
+    try {
+      const loc = JSON.parse(await official.raw("/gameinfo/name-locale.json", 40000));
+      const want = new Set(missing.map(i => norm(i.itemName)));
+      for (const [k, v] of Object.entries(loc)) {
+        if (!v || typeof v !== "object") continue;
+        for (const key of [norm(v.ko || k), norm(k)]) if (want.has(key) && v.zhTw) cache.map[key] = [v.zhTw, v.en || "", ""];
+      }
+      cache.loc = true;
+    } catch (e) { /* 沒中文名就先顯示韓文 */ }
+  }
+  store.set("mmv5.names", cache);
+  const m = new Map();
+  for (const [k, [name, en, icon]] of Object.entries(cache.map)) m.set(k, { name, en, icon });
+  return m;
+}
+
+// 官方連不上時的備案：大解密網站的道具清單（更新比較慢）
+function goodsFromVercel(g) {
+  return (g.items || []).map(it => {
+    const kind = it.kind === "scroll" ? "scroll" : /^\s*\[技能/.test(it.name || "") ? "book" : null;
+    if (!kind) return null;
+    const book = kind === "book" ? bookInfo(it.name) : null;
+    return { code: it.key, vkey: it.key, ko: it.nameKo, name: it.name, en: it.nameEn || "", icon: it.icon || "", kind,
+      title: book ? book.title : it.name, level: book ? book.level : null, adv: book ? book.adv : false,
+      rate: kind === "scroll" ? scrollRate(it.name) : null, minAsk: it.onSale ? it.minAsk : null, maxAsk: it.maxAsk,
+      onSale: it.onSale || 0, latest: it.listedAt || 0, soldMedian: it.soldMedian };
+  }).filter(Boolean);
+}
+
+async function loadGoods(force) {
+  const G = S.goods;
+  if (G.busy) return;
+  if (!force && G.list && Date.now() - G.at < GOODS_TTL) { renderGoods(); return; }
+  G.busy = true; G.err = "";
+  if (!G.list) renderGoods();
+  const y = window.scrollY;
+  try {
+    const items = [];
+    let cursor = null, pages = 0;
+    do {
+      const d = await official.api("items/grouped", { itemCategory: "CONSUME", size: 100, cursor });
+      items.push(...(d.items || []));
+      cursor = d.hasNext ? d.nextCursor : null;
+    } while (cursor && ++pages < 15);
+    G.list = parseGoods(items, await goodsNames(items));
+    G.at = Date.now(); G.fallback = null;
+  } catch (e) {
+    G.err = e.message;
+    if (!G.list || G.fallback) {
+      try {
+        const g = await src.json("/data/goods.json");
+        G.list = goodsFromVercel(g); G.at = Date.now(); G.fallback = g.fetchedAt || "";
+      } catch (e2) { /* 兩邊都讀不到 */ }
+    } else toast(`道具更新失敗：${e.message}`);
+  } finally { G.busy = false; }
+  if (S.tab === "goods") { renderGoods(); window.scrollTo(0, y); }
+}
+
+function goodsRowHtml(g, i) {
+  return `<button class="card lcard grow" data-g="${i}">
+    ${img(g)}
+    <div class="lc-main">
+      <div class="lc-top"><span class="lc-name">${esc(g.kind === "book" ? g.title : g.name)}</span>${goodsTag(g)}</div>
+      <div class="lc-sub">${esc(g.en || g.ko || "")}</div>
+    </div>
+    <div class="lc-side"><div class="lc-price num">${g.minAsk != null ? fmtGoods(g.minAsk) : "沒人賣"}</div>
+      <div class="lc-ref">在售 ${g.onSale} 筆</div></div>
+  </button>`;
+}
+
+function renderGoods() {
+  const G = S.goods;
+  $("#g-kind").innerHTML = GOODS_KINDS.map(([k, t]) => `<button role="tab" data-gk="${k}" class="${G.kind === k ? "on" : ""}" aria-selected="${G.kind === k}">${t}</button>`).join("");
+  const subs = G.kind === "scroll" ? SCROLL_RATES : BOOK_LEVELS, cur = G.kind === "scroll" ? G.rate : G.lv;
+  $("#g-sub").innerHTML = subs.map(([v, t]) => `<button class="chip${String(cur) === v ? " on" : ""}" data-gs="${v}">${t}</button>`).join("");
+  $("#gq").placeholder = G.kind === "book" ? "搜尋技能書，例如：會心之眼、精通" : "搜尋卷軸，例如：耳環 敏捷、混沌";
+  const list = $("#glist"), sum = $("#gsum");
+  if (!G.list) {
+    sum.hidden = true; $("#gmore").hidden = true;
+    list.innerHTML = G.busy ? `<div class="loading">讀取官方交易所的技能書和卷軸…</div>`
+      : `<div class="empty card"><strong>讀不到道具資料</strong>${esc(G.err || "")}<br><br><button class="btn" data-act="goods-retry">再試一次</button></div>`;
+    $("#gsrc").textContent = "";
+    return;
+  }
+  const rows = filterGoods(G.list, G);
+  G.rows = rows;
+  const asks = rows.map(g => g.minAsk).filter(v => v != null), onSale = rows.reduce((a, g) => a + g.onSale, 0);
+  sum.hidden = false;
+  sum.innerHTML = `<div><b class="num">${rows.length}</b><span>種</span></div>
+    <div><b class="num">${onSale.toLocaleString("en-US")}</b><span>筆在售</span></div>
+    <div><b class="num">${asks.length ? fmtGoods(Math.min(...asks)) : "—"}</b><span>最便宜</span></div>`;
+  list.innerHTML = (G.fallback != null ? `<div class="warn" style="margin-bottom:10px">官方交易所暫時連不上：${esc(G.err)}。先顯示大解密網站 ${esc(fmtTime(Date.parse(G.fallback)))} 的資料，價格可能不是最新的。</div>` : "")
+    + (rows.length ? `${rows.slice(0, G.shown).map(goodsRowHtml).join("")}`
+      : `<div class="empty card"><strong>找不到符合的${G.kind === "book" ? "技能書" : "卷軸"}</strong>換個關鍵字，或把上面的篩選改回「全部」。</div>`);
+  $("#gmore").hidden = rows.length <= G.shown;
+  $("#gsrc").textContent = G.fallback != null ? "資料來源：玩樂宇宙大解密（備案）"
+    : `資料時間 ${fmtTime(G.at)}　資料來源：官方交易所（即時）　點一個看掛單和價格走勢`;
+}
+
+// ───────── 道具明細 ─────────
+function openGoods(g) {
+  S.gd = { g, tab: "list", listings: null, points: null, err: "", tr: { range: 30, metric: "price" }, qty: 1 };
+  const page = $("#detail");
+  page.innerHTML = `<div class="page-bar">
+      <button class="icon-btn" data-act="back" aria-label="返回">${ICON.back}</button>
+      <h2>${esc(g.kind === "book" ? g.title : g.name)}</h2>
+      <button class="icon-btn" data-act="reload" aria-label="重新整理">${ICON.refresh}</button></div>
+    <div class="d-head" id="d-head"></div><div class="seg" id="d-seg"></div>
+    <div class="d-body" id="d-body"><div class="loading">讀取中…</div></div>`;
+  page.hidden = false; page.scrollTop = 0;
+  renderGoodsHead(); renderGoodsSeg(); loadGoodsDetail();
+}
+function closeGoods() { S.gd = null; $("#detail").hidden = true; $("#detail").innerHTML = ""; }
+
+function goodsSummary(gd) {
+  const st = gd.points ? goodsStats(gd.points, todayTW(), 7) : null;
+  const ask = gd.listings && gd.listings.length ? gd.listings[0].price : gd.g.minAsk;
+  const pct = st && st.median && ask != null ? Math.round((1 - ask / st.median) * 100) : null;
+  return { st, ask, pct };
+}
+
+function renderGoodsHead() {
+  const gd = S.gd; if (!gd) return;
+  const g = gd.g, { st, ask, pct } = goodsSummary(gd);
+  const chips = [g.kind === "book" ? (g.adv ? "技能進階書" : "技能書") : "卷軸", g.kind === "book" && g.level ? `上限 ${g.level} 級` : "",
+    g.kind === "scroll" && g.rate != null ? `成功率 ${g.rate}%` : ""].filter(Boolean);
+  const vs = pct == null ? "" : pct >= 5 ? `<span class="deal${pct >= 25 ? "" : " mild"}">比成交便宜 ${pct}%</span>`
+    : pct <= -5 ? `<span class="deal pricey">比成交貴 ${Math.min(-pct, 999)}%</span>` : `<span class="deal mild">接近成交價</span>`;
+  $("#d-head").innerHTML = `<div class="d-top">${img(g, "ico big")}<div class="d-chips">
+      ${chips.map(c => `<span class="mini">${esc(c)}</span>`).join("")}<span class="ko">${esc(g.en || g.ko || "")}</span></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="v num">${ask != null ? fmtGoods(ask) : "沒人賣"}</div><div class="c">目前最低${vs ? `<br>${vs}` : ""}</div></div>
+      <div class="kpi"><div class="v num">${g.onSale}</div><div class="c">在售（筆）</div></div>
+      <div class="kpi"><div class="v num">${st ? st.qty.toLocaleString("en-US") : "—"}<small> 個</small></div><div class="c">近 7 天成交${st && st.median ? `<br>中位 ${fmtGoods(st.median)}` : ""}</div></div>
+    </div>`;
+}
+
+const GOODS_TABS = [["list", "在售掛單"], ["trend", "價格走勢"], ["sell", "我要賣"]];
+function renderGoodsSeg() {
+  $("#d-seg").innerHTML = GOODS_TABS.map(([k, t]) => `<button data-seg="${k}" class="${S.gd.tab === k ? "on" : ""}">${t}</button>`).join("");
+}
+
+async function loadGoodsDetail(quiet) {
+  const gd = S.gd; if (!gd) return;
+  const g = gd.g, keep = quiet ? $("#detail").scrollTop : 0;
+  try {
+    if (S.goods.fallback != null || !g.main) {
+      const gl = await src.json("/data/goods-listings.json");
+      gd.listings = ((gl.listings || {})[g.vkey || g.code] || []).map(([price, quantity, seller, at, expires]) => ({ price, quantity, seller, at, expires }))
+        .sort((a, b) => a.price - b.price);
+      gd.points = null; gd.stale = gl.fetchedAt || "";
+    } else {
+      const base = { itemCode: g.code, itemMainType: g.main, itemSubType: g.sub };
+      const ls = await official.api("items/itemOption", { ...base, status: "LISTED", sort: "PRICE_ASC", size: 20 });
+      const ts = await official.api("items/stats/timeseries", { ...base, days: 90 });
+      if (S.gd !== gd) return;
+      gd.listings = (ls.items || []).map(l => ({ price: Number(l.price), quantity: Number(l.quantity) || 1, seller: l.sellerName || "", at: Number(l.createdAt) || 0, expires: l.expiresDate || "" }));
+      gd.points = ts.points || [];
+      if (gd.listings.length) g.minAsk = gd.listings[0].price;
+    }
+    gd.err = "";
+  } catch (e) { if (S.gd === gd && !quiet) gd.err = e.message; }
+  if (S.gd !== gd) return;
+  renderGoodsHead(); renderGoodsSeg(); renderGoodsBody();
+  if (quiet) $("#detail").scrollTop = keep;
+}
+
+function renderGoodsBody() {
+  const gd = S.gd, body = $("#d-body"); if (!gd) return;
+  if (gd.err) { body.innerHTML = `<div class="empty card"><strong>讀取失敗</strong>${esc(gd.err)}</div>`; return; }
+  if (!gd.listings) { body.innerHTML = `<div class="loading">讀取中…</div>`; return; }
+  const stale = gd.stale != null ? `<div class="warn" style="margin-bottom:10px">官方交易所連不上，這是大解密網站 ${esc(fmtTime(Date.parse(gd.stale)))} 的掛單。</div>` : "";
+  if (gd.tab === "trend") return renderGoodsTrend(gd, body, stale);
+  if (gd.tab === "sell") return renderGoodsSell(gd, body, stale);
+  body.innerHTML = stale + (gd.listings.length ? `<p class="hint">最便宜的 ${gd.listings.length} 筆，價格是一個的單價。</p><div class="card">${gd.listings.map(l => `
+    <div class="lrow"><div class="ltop"><span class="lprice num">${fmtGoods(l.price)}</span><span class="qty">× ${l.quantity.toLocaleString("en-US")}</span>
+      <span class="lseller">${esc(l.seller)}</span></div>
+      <div class="lmeta">${l.quantity > 1 ? `<span>合計 ${fmtGoods(l.price * l.quantity)}</span>` : ""}${l.price >= 1e6 ? `<span>單價 ${fmtPrice(l.price)}</span>` : ""}${l.at ? `<span>上架 ${fmtTime(l.at)}</span>` : ""}${l.expires ? `<span>到期 ${esc(String(l.expires).slice(5).replace("-", "/"))}</span>` : ""}</div></div>`).join("")}</div>`
+    : `<div class="empty card"><strong>目前沒有人在賣</strong>可以看看價格走勢，或晚點再來。</div>`);
+}
+
+function renderGoodsTrend(gd, body, stale) {
+  if (!gd.points || !gd.points.length) {
+    body.innerHTML = stale + `<div class="empty card"><strong>${gd.points ? "最近 90 天沒有成交" : "看不到走勢"}</strong>${gd.points ? "這個道具最近沒有人買賣。" : "官方交易所連上之後才看得到成交紀錄。"}</div>`;
+    return;
+  }
+  const t = gd.tr, days = daysOf(goodsDaily(gd.points), todayTW()), sm = trendSummary(days, t.range);
+  const names = { price: "成交價", volume: "成交數量", turnover: "成交額", median: "單日中位" };
+  const fmtM = (k, v) => v == null ? "—" : k === "volume" ? `${Math.round(v).toLocaleString("en-US")} 個` : fmtGoods(v);
+  const cur = sm.cur, prev = sm.prev.length ? sm.prev : null, off = prev ? cur.length - prev.length : 0;
+  body.innerHTML = stale + `<div class="ranges">${[7, 30, 90].map(r => `<button class="${t.range === r ? "on" : ""}" data-tr="${r}">${r} 天</button>`).join("")}</div>
+    <div class="mcards">${METRICS.map(([k]) => {
+      const m = sm.metrics[k];
+      return `<button class="mcard${t.metric === k ? " on" : ""}" data-tm="${k}" aria-pressed="${t.metric === k}">
+        <span class="mc-t">${names[k]}</span><b class="num">${esc(fmtM(k, m.cur))}</b>
+        <span class="mc-c">${m.change != null ? `比前 ${t.range} 天 ${chgHtml(m.change)}` : `前 ${t.range} 天沒有資料`}</span></button>`;
+    }).join("")}</div>
+    <div class="card chart-card">
+      <div class="ch-head"><h4>${esc(names[t.metric])}</h4>
+        <div class="legend"><span><i class="lg-cur"></i>近 ${t.range} 天</span>${prev ? `<span><i class="lg-prev"></i>前 ${t.range} 天</span>` : ""}</div></div>
+      <svg class="chart" id="chart" height="210" role="img" aria-label="${esc(names[t.metric])}走勢"></svg>
+      <p>${t.metric === "price" ? "成交價＝近 7 天的成交依數量加權平均，不容易被一兩筆怪價格帶走。" : t.metric === "volume" ? "每天賣出幾個。" : t.metric === "turnover" ? "每天的成交數量 × 當天中位價，大約的成交金額。" : "當天成交的中位價；沒成交的日子沿用前一天。"}按住圖表左右滑可以看每一天。</p>
+      <table class="days num"><thead><tr><th>日期</th><th>數量</th><th>單日中位</th><th>最低</th></tr></thead><tbody>
+      ${[...gd.points].filter(p => p.bucketDate >= (cur[0] ? cur[0].date : "")).reverse().map(p => `<tr><td>${esc(p.bucketDate.slice(5).replace("-", "/"))}</td><td>${Number(p.totalQuantity).toLocaleString("en-US")}</td><td>${fmtGoods(p.medianPrice)}</td><td>${fmtGoods(p.minPrice)}</td></tr>`).join("")
+        || `<tr><td colspan="4" style="text-align:center;color:var(--muted)">這段期間沒有成交</td></tr>`}
+      </tbody></table></div>`;
+  drawChart($("#chart"), {
+    labels: cur.map(p => p.date), cur: cur.map(p => p[t.metric]), prev: prev ? prev.map(p => p[t.metric]) : null,
+    zero: t.metric === "volume" || t.metric === "turnover", fmt: v => fmtM(t.metric, v),
+    tip: i => {
+      const out = [cur[i].date, `${names[t.metric]} ${fmtM(t.metric, cur[i][t.metric])}`];
+      const p = prev && prev[i - off];
+      if (p) out.push(`前期 ${p.date.slice(5).replace("-", "/")}　${fmtM(t.metric, p[t.metric])}`);
+      return out;
+    },
+  });
+}
+
+function renderGoodsSell(gd, body, stale) {
+  const { st, ask } = goodsSummary(gd);
+  if (!st || !st.median) {
+    body.innerHTML = stale + `<div class="empty card"><strong>還算不出建議價</strong>${st ? "近 7 天沒有成交，" : ""}${ask != null ? `目前最低掛價是 ${fmtGoods(ask)}。` : "目前也沒有人在賣。"}</div>`;
+    return;
+  }
+  const sg = goodsSell(st, ask);
+  const price = v => v == null ? `<b class="num">—</b>` : `<b class="num">${fmtGoods(v)}</b><small class="num">${fmtPrice(v)}</small>`;
+  body.innerHTML = stale + `<p class="hint">依近 7 天的成交（${st.trades} 筆、${st.qty.toLocaleString("en-US")} 個）算出一個的建議價。</p>
+    ${st.trades < 3 ? `<div class="warn">近 7 天只成交 ${st.trades} 筆，價格僅供參考。</div>` : ""}
+    <div class="sell">
+      <div class="sc main"><span class="sc-t">建議掛價（一個）</span>${price(sg.suggest)}<span class="sc-m">近 7 天成交的中位數，正常速度賣得掉</span></div>
+      <div class="sc"><span class="sc-t">想快賣</span>${price(sg.quick)}<span class="sc-m">${sg.quickByAsk ? `比目前最低掛價 ${fmtGoods(sg.ask)} 再低一點` : "成交價偏低的那一段"}</span></div>
+      <div class="sc"><span class="sc-t">不急慢慢賣</span>${price(sg.slow)}<span class="sc-m">成交價偏高的那一段</span></div>
+      <div class="sc wide"><span class="sc-t">目前最低掛價</span>${sg.ask != null ? price(sg.ask) : `<b>沒人在賣</b>`}<span class="sc-m">正在賣的最便宜一筆${sg.ask != null && sg.suggest && sg.ask < sg.suggest * 0.75 ? "，比行情低很多，想快賣可能要跟著降" : ""}</span></div>
+    </div>
+    <label class="lbl" for="g-qty" style="margin-top:14px">要賣幾個</label>
+    <div class="valrow"><input id="g-qty" inputmode="numeric" value="${esc(gd.qty)}"><span>個</span></div>
+    <div class="qtysum" id="g-qsum">${qtySumHtml(sg, gd.qty)}</div>`;
+}
+function qtySumHtml(sg, qty) {
+  const n = Math.max(0, Math.floor(Number(qty) || 0));
+  if (!n || !sg.suggest) return "";
+  return `照建議價合計 <b class="num">${fmtGoods(sg.suggest * n)}</b>（${fmtPrice(sg.suggest * n)}）`;
+}
+
+// ───────── 楓幣匯率（行情分頁最上面） ─────────
+function rateModel(r) {
+  const ls = latestSold(r); if (!ls) return null;
+  const q = rateAt(ls.median); if (!q) return null;
+  const today = (r.daily[r.daily.length - 1] || {}).date || todayTW();
+  const snap = (r.snapshots || [])[0] || {};
+  const d30 = r.daily.filter(d => d.median > 0), base = d30[Math.max(0, d30.length - 31)];
+  return { ls, q, today, snap, change30: base && base.median ? ls.median / base.median - 1 : null,
+    vouchers: (r.vouchers || []).map(v => voucherQuote(v, q, today)) };
+}
+
+function renderRate() {
+  const el = $("#rate"), r = src.rate, R = S.rate;
+  if (!r) {
+    el.innerHTML = R.err ? `<section class="card hsec"><div class="hs-head"><h3>楓幣匯率</h3></div><p class="hs-note">讀不到匯率資料：${esc(R.err)}</p></section>`
+      : `<section class="card hsec"><div class="hs-head"><h3>楓幣匯率</h3></div><div class="loading" style="padding:20px 0">讀取中…</div></section>`;
+    return;
+  }
+  const m = rateModel(r);
+  if (!m) { el.innerHTML = `<section class="card hsec"><div class="hs-head"><h3>楓幣匯率</h3></div><p class="hs-note">今天還沒有方塊成交，算不出匯率。</p></section>`; return; }
+  const best = m.vouchers.filter(v => v.price != null && v.mesoPerTwd).sort((a, b) => b.mesoPerTwd - a.mesoPerTwd)[0];
+  el.innerHTML = `<section class="card hsec rate">
+    <div class="hs-head"><h3>楓幣匯率</h3><span class="hs-count">方塊 30 天 ${chgHtml(m.change30)}</span></div>
+    <div class="rate-big"><span>1 億楓幣約</span><b class="num">${esc(fmtTwd(m.q.twdPerYi))}</b></div>
+    <p class="hs-note" style="margin-top:0">以 ${esc(m.ls.date.slice(5).replace("-", "/"))} 奇幻方塊成交中位 ${fmtCompact(m.ls.median)} 計算</p>
+    <div class="rate-grid">
+      <div><span>NT$100 約可換</span><b class="num">${fmtCompact(100 * m.q.mesoPerTwd)}</b></div>
+      <div><span>奇幻方塊目前最低</span><b class="num">${m.snap.minAsk ? fmtCompact(m.snap.minAsk) : "—"}</b></div>
+      <div><span>一顆方塊約</span><b class="num">${esc(fmtTwd(m.q.twdPerCube))}</b></div>
+      <div><span>今日成交</span><b class="num">${(m.ls.today === m.today ? m.ls.quantity : 0).toLocaleString("en-US")} 顆</b></div>
+    </div>
+    <div class="calc">
+      <div class="valrow"><input id="rc-yi" inputmode="decimal" placeholder="楓幣" value="${esc(R.yi)}"><span>億楓幣 ≈</span><b class="num" id="rc-yi-out">${esc(calcYi(R.yi, m))}</b></div>
+      <div class="valrow"><span>NT$</span><input id="rc-twd" inputmode="decimal" placeholder="台幣" value="${esc(R.twd)}"><span>≈</span><b class="num" id="rc-twd-out">${esc(calcTwd(R.twd, m))}</b></div>
+    </div>
+    <div class="minitabs" role="tablist">${[["rate", "NT$／1億"], ["cube", "方塊價"]].map(([k, t]) => `<button data-rc="${k}" class="${R.chart === k ? "on" : ""}" aria-selected="${R.chart === k}">${t}</button>`).join("")}</div>
+    <div class="ranges">${[[30, "30 天"], [90, "90 天"], [0, "全部"]].map(([k, t]) => `<button class="${R.range === k ? "on" : ""}" data-rr="${k}">${t}</button>`).join("")}</div>
+    <svg class="chart" id="rchart" height="190" role="img" aria-label="楓幣匯率走勢"></svg>
+    ${m.vouchers.some(v => v.price != null || v.minAsk != null) ? `<div class="vou">
+      <h4>宇宙里程兌換券（儲值換楓幣）</h4>
+      <table class="days num"><thead><tr><th>面額</th><th>7 天成交</th><th>成交價</th><th>NT$／1億</th></tr></thead><tbody>
+      ${m.vouchers.map(v => `<tr${best && v.um === best.um ? ' class="best"' : ""}><td>${v.um.toLocaleString("en-US")} UM</td><td>${v.trades} 張</td><td>${v.price != null ? fmtCompact(v.price) : "—"}</td><td>${v.twdPerYi ? esc(fmtTwd(v.twdPerYi)) : "—"}</td></tr>`).join("")}
+      </tbody></table>
+      ${best ? `<p class="hs-note">賣兌換券最好的是 ${best.um.toLocaleString("en-US")} UM：每 NT$100 換 ${fmtCompact(100 * best.mesoPerTwd)}；賣方塊是 ${fmtCompact(100 * m.q.mesoPerTwd)}。</p>` : ""}
+    </div>` : ""}
+    <p class="hs-note">算法跟大解密網站一樣：用最划算的金幣包和點數包買奇幻方塊（一顆 ${Math.round(m.q.cubeUp * 10) / 10} UP），再照交易所成交價賣成楓幣。</p>
+  </section>`;
+  const days = r.daily.filter(d => d.median > 0), pts = R.range ? days.slice(-R.range) : days;
+  const isRate = R.chart === "rate", val = d => isRate ? rateAt(d.median).twdPerYi : d.median;
+  drawChart($("#rchart"), {
+    labels: pts.map(d => d.date), cur: pts.map(val), fmt: v => isRate ? fmtTwd(v) : fmtCompact(v),
+    tickFmt: v => isRate ? `NT$${Math.round(v)}` : fmtCompact(v),
+    tip: i => [pts[i].date, isRate ? `1 億 ≈ ${fmtTwd(val(pts[i]))}` : `方塊 ${fmtCompact(pts[i].median)}`, `成交 ${pts[i].quantity.toLocaleString("en-US")} 顆`],
+  });
+}
+function calcYi(v, m) { const n = Number(v); return n > 0 ? fmtTwd(n * m.q.twdPerYi) : "—"; }
+function calcTwd(v, m) { const n = Number(v); return n > 0 ? `${fmtCompact(n * m.q.mesoPerTwd)} 楓幣` : "—"; }
+
+async function loadRate(force) {
+  const R = S.rate;
+  if (R.busy) return;
+  R.busy = true; R.err = "";
+  if (!src.rate) renderRate();
+  try { await src.rateData(force); }
+  catch (e) { R.err = e.message; if (src.rate) toast(`匯率更新失敗：${e.message}`); }
+  finally { R.busy = false; }
+  if (S.tab === "home") renderRate();
 }
 
 // ───────── 底部面板 ─────────
@@ -930,19 +1346,35 @@ function renderSettings() {
 window.appBack = function () {
   if (closeSheet()) return true;
   if (S.detail) { closeDetail(); return true; }
+  if (S.gd) { closeGoods(); return true; }
   if (S.tab !== "watch") { showTab("watch"); return true; }
   return false;
 };
 
 // ───────── 綁定事件與啟動 ─────────
+function goodsDetailClick(e) {
+  const gd = S.gd;
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  if (act === "back") return closeGoods();
+  if (act === "reload") { gd.listings = null; renderGoodsBody(); return loadGoodsDetail(); }
+  const seg = e.target.closest("[data-seg]");
+  if (seg) { gd.tab = seg.dataset.seg; renderGoodsSeg(); renderGoodsBody(); return; }
+  const trr = e.target.closest("[data-tr]");
+  if (trr) { gd.tr.range = Number(trr.dataset.tr); renderGoodsBody(); return; }
+  const tm = e.target.closest("[data-tm]");
+  if (tm) { gd.tr.metric = tm.dataset.tm; renderGoodsBody(); }
+}
+
 function bind() {
   document.querySelector(".tabbar").addEventListener("click", e => {
     const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab);
   });
   $("#btn-refresh").onclick = () => {
     if (S.detail) { S.detail.listings = null; renderDetailBody(); loadDetail(); }
+    else if (S.gd) { S.gd.listings = null; renderGoodsBody(); loadGoodsDetail(); }
     else if (S.tab === "market") loadMarket(true);
-    else if (S.tab === "home") loadHome(true);
+    else if (S.tab === "goods") loadGoods(true);
+    else if (S.tab === "home") { loadHome(true); loadRate(true); }
     else refreshAll();
   };
   $("#alert-close").onclick = () => { S.alertMsg = ""; renderAlert(); };
@@ -997,11 +1429,19 @@ function bind() {
     if (e.target.closest('[data-act="all-deals"]')) showAllDeals();
   });
 
+  $("#detail").addEventListener("input", e => {
+    if (S.gd && e.target.id === "g-qty") {
+      S.gd.qty = e.target.value;
+      const { st, ask } = goodsSummary(S.gd);
+      if (st && st.median) $("#g-qsum").innerHTML = qtySumHtml(goodsSell(st, ask), S.gd.qty);
+    }
+  });
   $("#detail").addEventListener("change", e => {
     const d = S.detail;
     if (d && e.target.id === "sell-opt") { d.sellId = e.target.value; renderDetailBody(); }
   });
   $("#detail").addEventListener("click", e => {
+    if (S.gd) return goodsDetailClick(e);
     const d = S.detail; if (!d) return;
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "back") return closeDetail();
@@ -1025,6 +1465,39 @@ function bind() {
     if (row) { const l = d.listings.find(x => x.id === row.dataset.row); if (l) showTip(l); }
   });
 
+  // 道具分頁
+  fillSelect($("#g-sort"), GOODS_SORTS, S.goods.sort);
+  $("#gq").value = S.goods.q;
+  const goodsSearch = () => { S.goods.q = $("#gq").value.trim(); S.goods.shown = 40; saveGoods(); renderGoods(); };
+  $("#gq").addEventListener("input", () => { clearTimeout(goodsSearch.t); goodsSearch.t = setTimeout(goodsSearch, 250); });
+  $("#gq").addEventListener("keydown", e => { if (e.key === "Enter") { e.target.blur(); goodsSearch(); } });
+  $("#g-sort").addEventListener("change", e => { S.goods.sort = e.target.value; saveGoods(); renderGoods(); });
+  $("#g-kind").addEventListener("click", e => {
+    const b = e.target.closest("[data-gk]"); if (!b) return;
+    S.goods.kind = b.dataset.gk; S.goods.shown = 40; saveGoods(); renderGoods(); window.scrollTo(0, 0);
+  });
+  $("#g-sub").addEventListener("click", e => {
+    const b = e.target.closest("[data-gs]"); if (!b) return;
+    if (S.goods.kind === "scroll") S.goods.rate = b.dataset.gs; else S.goods.lv = b.dataset.gs;
+    S.goods.shown = 40; saveGoods(); renderGoods();
+  });
+  $("#glist").addEventListener("click", e => {
+    if (e.target.closest('[data-act="goods-retry"]')) return loadGoods(true);
+    const r = e.target.closest("[data-g]");
+    if (r && S.goods.rows) { const g = S.goods.rows[Number(r.dataset.g)]; if (g) openGoods(g); }
+  });
+  $("#gmore").addEventListener("click", () => { S.goods.shown += 40; renderGoods(); });
+  // 楓幣匯率
+  $("#rate").addEventListener("click", e => {
+    const rc = e.target.closest("[data-rc]"); if (rc) { S.rate.chart = rc.dataset.rc; renderRate(); return; }
+    const rr = e.target.closest("[data-rr]"); if (rr) { S.rate.range = Number(rr.dataset.rr); renderRate(); }
+  });
+  $("#rate").addEventListener("input", e => {
+    const m = src.rate && rateModel(src.rate); if (!m) return;
+    if (e.target.id === "rc-yi") { S.rate.yi = e.target.value; $("#rc-yi-out").textContent = calcYi(S.rate.yi, m); }
+    if (e.target.id === "rc-twd") { S.rate.twd = e.target.value; $("#rc-twd-out").textContent = calcTwd(S.rate.twd, m); }
+  });
+
   $("#intervals").innerHTML = [1, 2, 3, 5, 10].map(m => `<button class="chip" data-min="${m}">${m === 1 ? "1 分鐘（即時）" : `${m} 分鐘`}</button>`).join("");
   $("#intervals").addEventListener("click", e => {
     const c = e.target.closest("[data-min]"); if (!c) return;
@@ -1037,7 +1510,8 @@ function bind() {
   });
   window.addEventListener("resize", () => {
     if (S.detail && S.detail.tab === "trend") renderDetailBody();
-    else if (!S.detail && S.tab === "home" && src.home) renderHome();
+    else if (S.gd && S.gd.tab === "trend") renderGoodsBody();
+    else if (!S.detail && !S.gd && S.tab === "home") { if (src.home) renderHome(); if (src.rate) renderRate(); }
   });
   setInterval(tickSubline, 1000);
 }
@@ -1048,5 +1522,5 @@ function init() {
   refreshAll();
 }
 
-window.App = { S, src, showTab, openDetail, closeDetail, loadMarket, loadHome, applyFilters, refreshAll, addWatch, watchMenu, showTip, renderDetailBody };
+window.App = { S, src, official, showTab, openDetail, closeDetail, openGoods, loadGoods, loadRate, loadMarket, loadHome, applyFilters, refreshAll, addWatch, watchMenu, showTip, renderDetailBody };
 document.addEventListener("DOMContentLoaded", init);

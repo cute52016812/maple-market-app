@@ -397,3 +397,31 @@ select.sel:focus { outline: none; border-color: var(--accent); }
 .sc small { font-size: 12px; color: var(--muted); }
 .sc-m { font-size: 12px; color: var(--ink2); margin-top: 2px; }
 .tip .t-pricey { color: #FF9A9A; font-weight: 700; }
+
+/* ───── v7：道具分頁（技能書、卷軸）、楓幣匯率 ───── */
+.tabbar button { min-width: 0; font-size: 11.5px; }
+.filters.one { grid-template-columns: 1fr; }
+#view-goods .minitabs { margin: 10px 0 0; }
+.grow { align-items: center; }
+.ktag { flex: none; font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 6px; }
+.ktag.book { background: #EDE4FF; color: #5B2DB3; }
+.ktag.scroll { background: #FFF1CC; color: #7A5200; }
+.qty { font-size: 13.5px; font-weight: 700; color: var(--ink2); }
+.qtysum { margin-top: 8px; font-size: 14px; color: var(--ink2); }
+.qtysum b { color: var(--ink); font-size: 17px; }
+.rate { padding-bottom: 14px; }
+.rate-big { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 2px; }
+.rate-big span { font-size: 14px; color: var(--ink2); font-weight: 700; }
+.rate-big b { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; color: var(--pink-ink); }
+.rate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.rate-grid div { background: var(--stripe); border: 1px solid var(--head); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; }
+.rate-grid span { font-size: 12px; color: var(--ink2); }
+.rate-grid b { font-size: 17px; font-weight: 800; }
+.calc { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.calc .valrow { font-size: 14px; color: var(--ink2); }
+.calc .valrow input { width: 96px; height: 38px; }
+.calc .valrow b { color: var(--ink); font-size: 16px; margin-left: auto; }
+.rate .ranges { margin: 0 0 6px; }
+.vou h4 { margin: 12px 0 6px; font-size: 14px; }
+.vou table.days { margin: 0; }
+.vou tr.best td { background: #E3F4EA; font-weight: 700; }

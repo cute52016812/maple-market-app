@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>5278 bridge</title></head><body>
+<script>
+// 5278神秘交易所：App 自帶的小頁面，網址是官方網站的，所以可以讀官方交易所的公開資料。
+// 只接受 App 頁面（玩樂宇宙大解密的網址）送來的請求，也只讀交易所和名稱對照這兩種公開資料。
+(function () {
+  var APP = "https://rebirth-market.vercel.app";
+  var OK_PATH = /^\/(api\/marketplace\/(items\/grouped|items\/itemOption|items\/stats\/timeseries|status)(\?[^#]*)?|gameinfo\/name-locale\.json)$/;
+  window.addEventListener("message", function (e) {
+    if (e.origin !== APP || !e.data || typeof e.data !== "object") return;
+    var id = e.data.id, path = e.data.path;
+    if (typeof path !== "string" || !OK_PATH.test(path)) {
+      parent.postMessage({ id: id, ok: false, status: 400 }, APP);
+      return;
+    }
+    fetch(path, { cache: "no-store", credentials: "same-origin" })
+      .then(function (r) { return r.text().then(function (body) { parent.postMessage({ id: id, ok: r.ok, status: r.status, body: body }, APP); }); })
+      .catch(function () { parent.postMessage({ id: id, ok: false, status: 0 }, APP); });
+  });
+  parent.postMessage({ type: "ready" }, APP);
+})();
+</script>
+</body></html>

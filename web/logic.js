@@ -316,6 +316,130 @@ function fmtChange(c) {
   return p === 0 ? "持平" : `${p > 0 ? "▲" : "▼"} ${Math.abs(p).toLocaleString("en-US")}%`;
 }
 
+// ───────── 道具：技能書、卷軸（官方交易所 rebirth-maple.com 的即時資料） ─────────
+const GOODS_KINDS = [["book", "技能書"], ["scroll", "卷軸"]];
+const GOODS_SORTS = [["price", "最低價低到高"], ["price-desc", "最低價高到低"], ["onsale", "在售最多"], ["new", "最新上架"]];
+const SCROLL_RATES = [["", "全部"], ["10", "10%"], ["30", "30%"], ["60", "60%"], ["70", "70%"], ["100", "100%"]];
+const BOOK_LEVELS = [["", "全部"], ["20", "20 級"], ["30", "30 級"]];
+
+// 官方的分類 → 技能書／卷軸（其他消耗品不收）
+function goodsKindOf(g) {
+  if (!g) return null;
+  if (g.itemSubType === "Scroll") return "scroll";
+  if (/마스터리북/.test(g.itemName || "")) return "book";
+  return null;
+}
+// 「[技能書]會心之眼30」→ { title: "會心之眼", level: 30, adv: false }
+function bookInfo(name) {
+  const m = String(name || "").match(/^\s*\[([^\]]*)\]\s*(.*?)\s*(\d+)?\s*$/);
+  if (!m) return { title: String(name || ""), level: null, adv: false };
+  return { title: m[2] || String(name), level: m[3] ? Number(m[3]) : null, adv: /進階/.test(m[1]) };
+}
+// 「耳環敏捷卷軸60%」→ 60
+function scrollRate(name) { const m = String(name || "").match(/(\d+)\s*%\s*$/); return m ? Number(m[1]) : null; }
+
+// 官方 grouped 的一筆 + 名稱對照 → App 用的道具
+// names: Map(去空白韓文名 → { name, en, icon })
+function parseGoods(items, names) {
+  const out = [];
+  for (const g of items || []) {
+    const kind = goodsKindOf(g);
+    if (!kind) continue;
+    const n = (names && names.get(norm(g.itemName))) || {};
+    const name = n.name || g.itemName;
+    const book = kind === "book" ? bookInfo(name) : null;
+    out.push({ code: g.itemCode, main: g.itemMainType, sub: g.itemSubType, ko: g.itemName, name, en: n.en || "", icon: n.icon || "",
+      kind, title: book ? book.title : name, level: book ? book.level : null, adv: book ? book.adv : false,
+      rate: kind === "scroll" ? scrollRate(name) : null,
+      minAsk: g.minPrice == null ? null : Number(g.minPrice), maxAsk: g.maxPrice == null ? null : Number(g.maxPrice),
+      onSale: Number(g.onSaleCount) || 0, latest: Number(g.latestCreatedAt) || 0 });
+  }
+  return out;
+}
+// 搜尋：空白分開的每個詞都要符合（中文、英文、韓文名稱都可以）
+function goodsMatches(g, q) {
+  const terms = String(q || "").toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return true;
+  const hay = norm(`${g.name}|${g.en}|${g.ko}`);
+  return terms.every(t => hay.includes(norm(t)));
+}
+function filterGoods(list, f) {
+  const out = (list || []).filter(g => g.kind === (f.kind || "book") && goodsMatches(g, f.q)
+    && (f.kind !== "scroll" || !f.rate || g.rate === Number(f.rate))
+    && (f.kind !== "book" || !f.lv || g.level === Number(f.lv)));
+  const by = {
+    price: (a, b) => (a.minAsk ?? Infinity) - (b.minAsk ?? Infinity),
+    "price-desc": (a, b) => (b.minAsk ?? -1) - (a.minAsk ?? -1),
+    onsale: (a, b) => b.onSale - a.onSale || (a.minAsk ?? Infinity) - (b.minAsk ?? Infinity),
+    new: (a, b) => b.latest - a.latest,
+  }[f.sort || "price"] || ((a, b) => 0);
+  return out.sort(by);
+}
+
+// 官方的每日成交（timeseries.points）→ daysOf 用的格式，數量當權重
+function goodsDaily(points) {
+  return (points || []).filter(p => Number(p.totalQuantity) > 0 && Number(p.medianPrice) > 0)
+    .map(p => [p.bucketDate, Number(p.totalQuantity), Number(p.medianPrice), Number(p.minPrice), Number(p.maxPrice)]);
+}
+// 近 N 天的成交摘要：筆數、數量、依數量加權的中位／前 25%／後 75%
+function goodsStats(points, todayISO, days = 7) {
+  const since = new Date(Date.parse(`${todayISO}T00:00:00Z`) - (days - 1) * 864e5).toISOString().slice(0, 10);
+  const win = (points || []).filter(p => p.bucketDate >= since && Number(p.totalQuantity) > 0 && Number(p.medianPrice) > 0);
+  const trades = win.reduce((a, p) => a + (Number(p.sampleCount) || 0), 0);
+  const qty = win.reduce((a, p) => a + Number(p.totalQuantity), 0);
+  const sorted = [...win].sort((a, b) => a.medianPrice - b.medianPrice);
+  const at = q => { let acc = 0; for (const p of sorted) { acc += Number(p.totalQuantity); if (acc >= q * qty) return Number(p.medianPrice); } return null; };
+  return { days, trades, qty, median: qty ? at(0.5) : null, p25: qty ? at(0.25) : null, p75: qty ? at(0.75) : null,
+    low: win.length ? Math.min(...win.map(p => Number(p.minPrice))) : null };
+}
+// 道具價格取整：一萬以下取整數、百萬以下取到百、一億以下取到萬、一億以上取到百萬
+const roundGoods = v => v == null ? null : v >= 1e8 ? 1e6 * Math.round(v / 1e6) : v >= 1e6 ? 1e4 * Math.round(v / 1e4)
+  : v >= 1e4 ? 100 * Math.round(v / 100) : Math.max(1, Math.round(v));
+function goodsSell(st, ask) {
+  const cheaper = ask != null && st.median != null && ask < st.median;
+  return { quick: cheaper ? roundGoods(ask * 0.99) : roundGoods(st.p25), quickByAsk: cheaper,
+    suggest: roundGoods(st.median), slow: roundGoods(st.p75), ask: ask ?? null, trades: st.trades, qty: st.qty };
+}
+
+// ───────── 楓幣匯率（照網站：台幣 → 楓世界金幣 → 宇宙點數 UP → 奇幻方塊 → 在交易所賣成楓幣） ─────────
+const TWD_PACKS = [{ amount: 400, cost: 60 }, { amount: 800, cost: 120 }, { amount: 1600, cost: 290 }, { amount: 3600, cost: 590 },
+  { amount: 6400, cost: 990 }, { amount: 13200, cost: 1990 }, { amount: 26e3, cost: 3990 }, { amount: 66e3, cost: 9990 }];
+const UP_PACKS = [{ amount: 5e3, cost: 700 }, { amount: 1e4, cost: 1400 }, { amount: 3e4, cost: 4200 }, { amount: 5e4, cost: 6300 }, { amount: 2e5, cost: 24999 }];
+const CUBE_UP = { single: 990, bundle: 900, best: 79e3 / 88 };
+const bestPack = packs => packs.reduce((b, p) => !b || p.amount / p.cost > b.amount / b.cost ? p : b, null);
+function rateAt(median, cubeUp = CUBE_UP.best) {
+  const a = bestPack(TWD_PACKS), u = bestPack(UP_PACKS);
+  if (!(median > 0)) return null;
+  const wPerTwd = a.amount / a.cost, upPerW = u.amount / u.cost, upPerTwd = wPerTwd * upPerW;
+  const twdPerCube = cubeUp / upPerTwd, mesoPerTwd = median / twdPerCube;
+  return { wPerTwd, upPerW, upPerTwd, cubeUp, twdPerCube, mesoPerTwd, twdPerYi: 1e8 / mesoPerTwd };
+}
+// 最新一天成交少於 20 顆就用前一天
+function latestSold(rate) {
+  const d = ((rate && rate.daily) || []).filter(x => x.median > 0), a = d[d.length - 1];
+  if (!a) return null;
+  const n = a.trades >= 20 ? a : d[d.length - 2] || a;
+  return { date: n.date, median: n.median, trades: a.trades, quantity: a.quantity, today: a.date };
+}
+// 宇宙里程兌換券：近 7 天成交（依數量的中位）換算每 NT$ 多少楓幣
+function voucherQuote(v, r, today) {
+  const since = new Date(Date.parse(today) - 7 * 864e5).toISOString().slice(0, 10);
+  const days = (v.daily || []).filter(d => d.date > since), trades = days.reduce((a, d) => a + d.trades, 0);
+  let price = null;
+  if (trades >= 5) {
+    const s = [...days].sort((a, b) => a.median - b.median), tot = s.reduce((a, d) => a + d.quantity, 0);
+    let acc = 0;
+    for (const d of s) if ((acc += d.quantity) >= tot / 2) { price = d.median; break; }
+  }
+  const minAsk = v.asks && v.asks[0] ? v.asks[0].price : null, p = price ?? minAsk;
+  const twdCost = v.um / r.upPerTwd, mesoPerTwd = p ? p / twdCost : null;
+  return { um: v.um, trades, price, minAsk, per10k: p ? p / v.um * 1e4 : null, twdCost, mesoPerTwd, twdPerYi: mesoPerTwd ? 1e8 / mesoPerTwd : null };
+}
+function fmtTwd(v) {
+  if (v == null || !isFinite(v)) return "—";
+  return `NT$${v < 10 ? (Math.round(v * 10) / 10).toLocaleString("en-US") : Math.round(v).toLocaleString("en-US")}`;
+}
+
 // 重點屬性：基本值＋潛能固定值（主屬性另外加上全屬性），百分比另外算
 function hotValue(listing, hot) {
   const pct = listing.pct || {}, stats = listing.stats || {};
@@ -486,6 +610,6 @@ function niceTicks(lo, hi, n = 3) {
 if (typeof module !== "undefined") {
   module.exports = { fmtPrice, fmtShort, fmtCompact, withShort, parsePrice, fmtTime, norm, slotLabel, jobsLabel,
     itemMatches, itemForJob, gradeSales, totalSold, dealPct, hotValue, hotLabel, potentialText, pctText, upgradeText,
-    filterListings, summarize, lineMatches, wearersOf, focusOf, groupLabel, quantile, statsOf, sigOf, buildDealIndex, dealInfo, allSales, buildLadder, roundPrice, sellOptions, defaultSellOption, sellSuggest, daysOf, rollup, trendSummary, marketIndex, METRICS, trendGrades, todayTW, itemDays, dealRef, dealOff, weekTurnover, splitTrendKey, fmtChange, condMatches, condLabel, baseValue, POT_STATS, BASE_STATS, PCT_ONLY, parseItemFile, cheapestListing, migrateWatch, niceTicks,
+    filterListings, summarize, lineMatches, wearersOf, focusOf, groupLabel, quantile, statsOf, sigOf, buildDealIndex, dealInfo, allSales, buildLadder, roundPrice, sellOptions, defaultSellOption, sellSuggest, daysOf, rollup, trendSummary, marketIndex, METRICS, trendGrades, todayTW, itemDays, dealRef, dealOff, weekTurnover, splitTrendKey, fmtChange, GOODS_KINDS, GOODS_SORTS, SCROLL_RATES, BOOK_LEVELS, goodsKindOf, bookInfo, scrollRate, parseGoods, goodsMatches, filterGoods, goodsDaily, goodsStats, roundGoods, goodsSell, TWD_PACKS, UP_PACKS, CUBE_UP, rateAt, latestSold, voucherQuote, fmtTwd, condMatches, condLabel, baseValue, POT_STATS, BASE_STATS, PCT_ONLY, parseItemFile, cheapestListing, migrateWatch, niceTicks,
     GRADE_ZH, CAT_ZH, SLOT_ZH, JOBS, CATS, GRADES, SORTS, HOTS, BASE_ZH };
 }
