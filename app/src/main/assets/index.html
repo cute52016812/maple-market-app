@@ -319,6 +319,91 @@ table.days { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-t
 .valrow input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 79, 154, .18); }
 .preview { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--head); font-size: 14px; font-weight: 700; color: var(--soft-ink); }
 mark.hl { background: #FFE15C; color: inherit; border-radius: 3px; padding: 0 2px; }
+
+/* ───── v5：行情分頁、主屬性、價格走勢、我要賣 ───── */
+.deal.pricey { background: #FDECEC; color: var(--bad); }
+.ltop .deal, .wline .deal { margin-top: 0; }
+.ftag { flex: none; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--soft); color: var(--soft-ink); }
+.lc-hot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.cnt { font-size: 11.5px; font-weight: 700; margin-left: 5px; opacity: .75; }
+.lc-ref { font-size: 11.5px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+.lrow .lmeta .basis { color: var(--ink); font-weight: 700; }
+.deal-only { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink2); font-size: 13px; font-weight: 700; }
+.deal-only::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;
+  border: 1.5px solid currentColor; vertical-align: 1px; }
+.deal-only.on { background: #E3F4EA; border-color: var(--good); color: var(--good); }
+.deal-only.on::before { background: currentColor; }
+
+.hsec { padding: 14px 14px 12px; margin-bottom: 12px; }
+.hs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.hs-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.hs-count { font-size: 13px; color: var(--ink2); }
+.hs-count b { color: var(--pink-ink); font-size: 15px; }
+.hs-note { font-size: 12.5px; color: var(--ink2); margin: 4px 0 8px; }
+.hs-empty { padding: 18px 0; text-align: center; color: var(--muted); font-size: 13px; }
+.hlist { margin: 0 -14px 10px; border-top: 1px solid var(--head); }
+.hrow { display: flex; gap: 10px; width: 100%; text-align: left; align-items: center; padding: 10px 14px;
+  border-bottom: 1px solid var(--head); }
+.hrow:active { background: var(--stripe); }
+.hr-main { flex: 1; min-width: 0; }
+.hr-top { display: flex; align-items: center; gap: 6px; }
+.hr-name { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.enh { flex: none; font-size: 11.5px; font-weight: 800; color: #8A5D00; }
+.hr-sub { font-size: 12.5px; color: var(--ink2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hr-side { text-align: right; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.hr-price { font-size: 16px; font-weight: 700; }
+.hr-side .deal { margin-top: 0; }
+.hr-ref { font-size: 11.5px; color: var(--muted); }
+.hkpi { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 6px 0 4px; }
+.hkpi b { font-size: 26px; font-weight: 800; letter-spacing: -0.3px; }
+.hkpi span { font-size: 12.5px; color: var(--ink2); }
+.hk-chg { width: 100%; }
+.minitabs { display: flex; gap: 4px; background: var(--head); border-radius: 10px; padding: 3px; margin: 8px 0 10px; }
+.minitabs button { flex: 1; height: 32px; border-radius: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink2); }
+.minitabs button.on { background: var(--surface); color: var(--pink-ink); box-shadow: 0 1px 2px rgba(216, 27, 106, .15); }
+svg.chart { display: block; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+
+.kpi .v small { font-size: 13px; font-weight: 700; color: var(--ink2); }
+.ranges { display: flex; gap: 4px; background: var(--head); border-radius: 10px; padding: 3px; margin-bottom: 10px; }
+.ranges button { flex: 1; height: 30px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+.ranges button.on { background: var(--surface); color: var(--pink-ink); box-shadow: 0 1px 2px rgba(216, 27, 106, .15); }
+.mcards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.mcard { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; padding: 9px 11px;
+  border-radius: 12px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.mcard.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #FFF7FB; }
+.mc-t { font-size: 12px; font-weight: 700; color: var(--ink2); }
+.mcard b { font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mc-c { font-size: 11.5px; color: var(--muted); }
+.mc-c .chg { font-size: 11.5px; }
+.ch-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 4px 6px; flex-wrap: wrap; }
+.ch-head h4 { margin: 0; }
+.legend { display: flex; gap: 12px; font-size: 12px; color: var(--ink2); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid #FF4F9A; }
+.legend i.lg-prev { border-top: 2px dashed #A898AC; }
+.gt tr[data-lrow] { cursor: pointer; }
+.gt tr[data-lrow]:active td { background: var(--stripe); }
+.gt .lv { margin-left: 6px; font-weight: 800; }
+
+select.sel { width: 100%; height: 44px; margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  color: var(--ink); padding: 0 34px 0 12px; font: inherit; font-size: 14.5px; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink2) 50%), linear-gradient(135deg, var(--ink2) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; }
+select.sel:focus { outline: none; border-color: var(--accent); }
+.d-body label.lbl { display: block; font-size: 13px; font-weight: 700; color: var(--ink2); }
+.warn { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: #FFF4D6; color: #7A5200; font-size: 13px; font-weight: 700; }
+.sell { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.sc { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.sc.main { grid-column: 1 / -1; background: linear-gradient(120deg, #E8317F, #B0155A); border: 0; color: #fff; }
+.sc.wide { grid-column: 1 / -1; }
+.sc-t { font-size: 13px; font-weight: 700; color: var(--ink2); }
+.sc.main .sc-t, .sc.main .sc-m, .sc.main small { color: rgba(255, 255, 255, .9); }
+.sc b { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+.sc.main b { font-size: 32px; }
+.sc small { font-size: 12px; color: var(--muted); }
+.sc-m { font-size: 12px; color: var(--ink2); margin-top: 2px; }
+.tip .t-pricey { color: #FF9A9A; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -344,6 +429,10 @@ mark.hl { background: #FFE15C; color: inherit; border-radius: 3px; padding: 0 2p
       <div class="section-title">提醒紀錄</div>
       <div class="card log"><ul id="log"></ul></div>
     </div>
+  </section>
+
+  <section id="view-home" hidden>
+    <div id="home"></div>
   </section>
 
   <section id="view-market" hidden>
@@ -398,6 +487,7 @@ mark.hl { background: #FFE15C; color: inherit; border-radius: 3px; padding: 0 2p
 
 <nav class="tabbar">
   <button data-tab="watch" class="on"><span id="ic-list"></span>關注<span class="badge" id="badge" hidden></span></button>
+  <button data-tab="home"><span id="ic-chart"></span>行情</button>
   <button data-tab="market"><span id="ic-market"></span>交易所</button>
   <button data-tab="settings"><span id="ic-gear"></span>設定</button>
 </nav>
@@ -424,7 +514,7 @@ const JOB_ZH = { Warrior: "劍士", Magician: "法師", Archer: "弓箭手", Thi
 const JOBS = [["", "全部職業"], ["Warrior", "劍士"], ["Magician", "法師"], ["Archer", "弓箭手"], ["Thief", "盜賊"], ["Pirate", "海盜"]];
 const CATS = [["", "全部類別"], ["EQUIPMENT_WEAPON", "武器"], ["EQUIPMENT_ARMOUR", "防具"], ["EQUIPMENT_ACCESSORY", "飾品"]];
 const GRADES = [["", "全部潛能"], ["3", "罕見"], ["2", "稀有"], ["1", "特殊"], ["0", "無潛能"]];
-const SORTS = [["price", "價格低到高"], ["deal", "比行情便宜"], ["hot", "重點屬性高"], ["new", "最新上架"]];
+const SORTS = [["price", "價格低到高"], ["deal", "比行情便宜"], ["focus", "主屬性 % 高"], ["hot", "重點屬性高"], ["new", "最新上架"]];
 const HOTS = [["watt", "攻擊力"], ["matt", "魔法攻擊力"], ["str", "力量"], ["dex", "敏捷"], ["int", "智力"], ["luk", "幸運"]];
 const MAIN_STATS = new Set(["str", "dex", "int", "luk"]);
 const BASE_ZH = { str: "力量", dex: "敏捷", int: "智力", luk: "幸運", watt: "攻擊力", matt: "魔法攻擊力",
@@ -493,20 +583,234 @@ function itemMatches(item, q) {
 }
 function itemForJob(item, job) { return !job || !(item.jobs || []).length || item.jobs.includes(job); }
 
-// 近 30 天某潛能等級的成交統計；樣本太少不算
+// 網站的 item.sales：鍵 "0" 是「全部等級合計」，"1"~"3" 是特殊／稀有／罕見（近 30 天）
 function gradeSales(item, grade) {
   const s = item && item.sales && item.sales[String(grade)];
   return s && s.n ? s : null;
 }
-function totalSold(item) {
-  return Object.values((item && item.sales) || {}).reduce((a, s) => a + (s.n || 0), 0);
+function allSales(item) { return gradeSales(item, 0); }
+function totalSold(item) { const s = allSales(item); return s ? s.n : 0; }
+
+// ───────── 主屬性（照網站 focusOf 的算法） ─────────
+const WEARER_STATS = { Magician: ["int"], Warrior: ["str"], Archer: ["dex"], Thief: ["luk"], Pirate: ["str", "dex"] };
+const STAT_LABEL = { str: "STR", dex: "DEX", int: "INT", luk: "LUK" };
+const JOB_ALIAS = { Mercedes: "Archer" };
+const isWeapon = item => item && item.category === "EQUIPMENT_WEAPON";
+
+// 這件裝備給哪些職業穿（飾品、全職業回傳 null）
+function wearersOf(item) {
+  if (!item || item.category === "EQUIPMENT_ACCESSORY" || !(item.jobs || []).length) return null;
+  const t = [...new Set(item.jobs.map(j => JOB_ALIAS[j] || j))].filter(j => j in WEARER_STATS);
+  return t.length > 0 && t.length < Object.keys(WEARER_STATS).length ? t : null;
 }
 
-// 掛價比同潛能等級的成交中位便宜多少（%），樣本少於 3 筆不算
-function dealPct(listing, item) {
-  const s = gradeSales(item, listing.grade);
-  if (!s || s.n < 3 || !s.median) return null;
-  return Math.round((1 - listing.price / s.median) * 100);
+// 主屬性：防具／飾品取「穿的職業的主屬性% ＋ 全屬性%」最大的那個；武器看攻擊% 或魔攻%
+function focusOf(entry, item) {
+  const pct = (entry && entry.pct) || {}, all = Number(pct["all%"]) || 0, w = wearersOf(item);
+  if (isWeapon(item)) {
+    const m = Number(pct["matt%"]) || 0, a = Number(pct["watt%"]) || 0;
+    if (w && w.every(j => j === "Magician")) return { focus: "魔攻", value: m };
+    if (w && !w.includes("Magician")) return { focus: "攻擊", value: a };
+    return m > a ? { focus: "魔攻", value: m } : { focus: "攻擊", value: a };
+  }
+  const stats = w ? [...new Set(w.flatMap(j => WEARER_STATS[j]))] : ["str", "dex", "int", "luk"];
+  let c = { focus: "主屬性", value: all };
+  for (const k of stats) {
+    const t = (Number(pct[k + "%"]) || 0) + all;
+    if (t > c.value || c.focus === "主屬性") c = { focus: STAT_LABEL[k], value: t };
+  }
+  return c;
+}
+const groupLabel = (grade, f) => Number(grade) === 0 ? "無潛能" : f.value ? f.focus : "無主屬性";
+
+// 網站的分位數算法（不內插）
+function quantile(sorted, q) { return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] : null; }
+function statsOf(prices) {
+  const s = [...prices].sort((a, b) => a - b);
+  return { n: s.length, median: quantile(s, 0.5), p25: quantile(s, 0.25), p75: quantile(s, 0.75) };
+}
+
+// 「同潛能」比對用的簽名：成交紀錄只記主屬性%（武器另外記攻擊／魔攻等）
+const SIG_ARMOR = ["str%", "dex%", "int%", "luk%", "all%"];
+const SIG_WEAPON = [...SIG_ARMOR, "watt%", "watt", "matt%", "matt", "boss%", "ied%", "crit%", "critwound%", "hpsteal%", "mpsteal%"];
+function sigOf(entry, item) {
+  const keys = isWeapon(item) ? SIG_WEAPON : SIG_ARMOR, pct = entry.pct || {};
+  return `${entry.grade}|` + keys.filter(k => Number(pct[k])).map(k => `${k}:${Number(pct[k])}`).join(",");
+}
+
+// 每件裝備的成交索引（同潛能、同主屬性數值、各等級主屬性中位）
+function buildDealIndex(item, sold) {
+  const twin = new Map(), focus = new Map(), gradeVals = new Map();
+  for (const s of sold || []) {
+    const sig = sigOf(s, item), f = focusOf(s, item), fk = `${s.grade}|${f.focus}|${f.value}`;
+    (twin.get(sig) || twin.set(sig, []).get(sig)).push(s.price);
+    if (f.value > 0) (focus.get(fk) || focus.set(fk, []).get(fk)).push(s.price);
+    (gradeVals.get(s.grade) || gradeVals.set(s.grade, []).get(s.grade)).push(f.value);
+  }
+  const gradeMid = new Map();
+  for (const [g, vs] of gradeVals) gradeMid.set(g, quantile(vs.sort((a, b) => a - b), 0.5) || 0);
+  return { twin, focus, gradeMid };
+}
+
+// 這筆掛單跟什麼比、便宜多少（照網站：同潛能 → 同主屬性數值 → 同等級）
+function dealInfo(listing, item, idx) {
+  if (!idx) return null;
+  const f = focusOf(listing, item);
+  let basis = null, st = null;
+  const twin = idx.twin.get(sigOf(listing, item)) || [];
+  if (twin.length >= 3) { basis = "same"; st = statsOf(twin); }
+  else if (f.value > 0) {
+    const fp = idx.focus.get(`${listing.grade}|${f.focus}|${f.value}`) || [];
+    if (fp.length >= 3) { basis = "focus"; st = statsOf(fp); }
+  }
+  if (!st && listing.grade > 0 && !(f.value > (idx.gradeMid.get(listing.grade) || 0))) {
+    const g = gradeSales(item, listing.grade);
+    if (g && g.n >= 3 && g.median) { basis = "grade"; st = { n: g.n, median: g.median, p25: g.p25, p75: g.p75 }; }
+  }
+  if (!st || !st.median) return { focus: f, basis: null };
+  const label = basis === "same" ? (listing.grade ? "同潛能" : "同為無潛能")
+    : basis === "focus" ? `同 ${f.focus} ${f.value}%` : `同${GRADE_ZH[listing.grade]}`;
+  return { focus: f, basis, label, n: st.n, median: st.median, pct: Math.round((1 - listing.price / st.median) * 100),
+    deal: basis !== "grade" && listing.price <= 0.75 * st.median };
+}
+
+// 相容舊介面：只要便宜 %
+function dealPct(listing, item, idx) { const d = dealInfo(listing, item, idx); return d && d.basis ? d.pct : null; }
+
+// ───────── 潛能行情（主屬性分組）＋我要賣 ─────────
+const EO_STATS = [["watt%", "攻擊力 %", "%", "physical"], ["watt", "攻擊力（固定值）", "", "physical"],
+  ["matt%", "魔法攻擊力 %", "%", "magic"], ["matt", "魔法攻擊力（固定值）", "", "magic"], ["boss%", "BOSS 傷害", "%", "all"],
+  ["ied%", "無視防禦", "%", "all"], ["crit%", "爆擊率", "%", "all"], ["critwound%", "爆擊傷害", "%", "all"],
+  ["hpsteal%", "HP 吸收", "%", "magic"], ["mpsteal%", "MP 吸收", "%", "magic"]];
+
+function buildLadder(item, listings, sold) {
+  const finish = rows => rows.map(r => Object.assign(r, statsOf(r.prices)))
+    .sort((a, b) => b.value - a.value || b.grade - a.grade).slice(0, 10);
+  if (isWeapon(item)) {
+    const w = wearersOf(item), magic = !w || w.includes("Magician"), phys = !w || w.some(j => j !== "Magician");
+    return EO_STATS.filter(([, , , f]) => f === "all" || (f === "magic" ? magic : phys)).map(([key, label, unit]) => {
+      const m = new Map();
+      const get = (g, v) => m.get(`${g}|${v}`) || m.set(`${g}|${v}`, { stat: label, grade: g, value: v, prices: [], ask: null }).get(`${g}|${v}`);
+      for (const s of sold || []) { const v = Number((s.pct || {})[key]); if (v) get(s.grade, v).prices.push(s.price); }
+      for (const l of listings || []) {
+        const v = Number((l.pct || {})[key]); if (!v) continue;
+        const r = get(l.grade, v); if (r.ask == null || l.price < r.ask) r.ask = l.price;
+      }
+      const rows = finish([...m.values()]);
+      return { stat: label, unit, n: rows.reduce((a, r) => a + r.n, 0), rows };
+    }).filter(g => g.rows.length);
+  }
+  const m = new Map();
+  const get = (lab, g, v) => { const k = `${lab}|${g}|${v}`; return m.get(k) || m.set(k, { stat: lab, grade: g, value: v, prices: [], ask: null }).get(k); };
+  for (const s of sold || []) { const f = focusOf(s, item); get(groupLabel(s.grade, f), s.grade, f.value).prices.push(s.price); }
+  for (const l of listings || []) {
+    const f = focusOf(l, item), r = get(groupLabel(l.grade, f), l.grade, f.value);
+    if (r.ask == null || l.price < r.ask) r.ask = l.price;
+  }
+  const groups = new Map();
+  for (const r of m.values()) {
+    const g = groups.get(r.stat) || groups.set(r.stat, { stat: r.stat, unit: "%", n: 0, rows: [] }).get(r.stat);
+    g.rows.push(r); g.n += r.prices.length;
+  }
+  const order = st => st === "無潛能" ? 2 : st === "無主屬性" ? 1 : 0;
+  return [...groups.values()].map(g => Object.assign(g, { rows: finish(g.rows) }))
+    .sort((a, b) => order(a.stat) - order(b.stat) || b.n - a.n);
+}
+
+// 建議售價取整：一億以上取到百萬，其他取到萬
+const roundPrice = v => v >= 1e8 ? 1e6 * Math.round(v / 1e6) : Math.max(1e4, 1e4 * Math.round(v / 1e4));
+
+function sellOptions(ladder) {
+  const opts = [];
+  for (const g of ladder) for (const r of g.rows) {
+    const label = r.grade ? `${GRADE_ZH[r.grade]}・${g.stat}${r.value ? (g.unit ? ` ${r.value}${g.unit}` : ` +${r.value}`) : ""}` : "無潛能";
+    opts.push({ id: `${g.stat}|${r.grade}|${r.value}`, label, row: r });
+  }
+  return opts;
+}
+function defaultSellOption(opts, focusGrade, focusValue) {
+  return (focusGrade != null && opts.find(o => o.row.grade === focusGrade && o.row.value === focusValue))
+    || opts.reduce((best, o) => !best || o.row.n > best.row.n ? o : best, null);
+}
+function sellSuggest(row) {
+  const cheaper = row.ask != null && row.median != null && row.ask < row.median;
+  return { quick: cheaper ? roundPrice(0.99 * row.ask) : row.p25 != null ? roundPrice(row.p25) : null, quickByAsk: cheaper,
+    suggest: row.median != null ? roundPrice(row.median) : null, slow: row.p75 != null ? roundPrice(row.p75) : null,
+    ask: row.ask, n: row.n };
+}
+
+// ───────── 價格走勢（照網站 daysOf） ─────────
+// daily: [[日期, 筆數, 中位, 最低, 最高], ...] → 每天一筆，成交價＝近 7 天依筆數加權（幾何平均）
+function daysOf(daily, todayISO) {
+  if (!daily || !daily.length) return [];
+  const byDate = new Map(daily.map(d => [d[0], d]));
+  const start = Date.parse(`${daily[0][0]}T00:00:00Z`), end = Date.parse(`${todayISO}T00:00:00Z`);
+  const out = [], win = [];
+  let price = daily[0][2], median = daily[0][2];
+  for (let t = start; t <= end; t += 864e5) {
+    const date = new Date(t).toISOString().slice(0, 10), d = byDate.get(date), n = d ? d[1] : 0;
+    win.push({ n, median: d ? d[2] : 0 });
+    if (win.length > 7) win.shift();
+    const tot = win.reduce((a, x) => a + x.n, 0);
+    if (tot > 0) price = Math.exp(win.reduce((a, x) => a + (x.n ? x.n * Math.log(x.median) : 0), 0) / tot);
+    if (d) median = d[2];
+    out.push({ date, price, volume: n, turnover: n * (d ? d[2] : 0), median });
+  }
+  return out;
+}
+const METRICS = [["price", "成交價"], ["volume", "成交量"], ["turnover", "成交額"], ["median", "單日中位"]];
+function rollup(days, metric) {
+  if (!days.length) return null;
+  if (metric === "price") return days[days.length - 1].price;
+  if (metric === "volume") return days.reduce((a, d) => a + d.volume, 0);
+  if (metric === "turnover") return days.reduce((a, d) => a + d.turnover, 0);
+  const v = days.reduce((a, d) => a + d.volume, 0);
+  return v ? days.reduce((a, d) => a + d.volume * d.median, 0) / v : days[days.length - 1].median;
+}
+// 本期 vs 前期（同樣天數）
+function trendSummary(days, range) {
+  const cur = days.slice(-range), prev = days.slice(-2 * range, -range);
+  const out = {};
+  for (const [k] of METRICS) {
+    const c = rollup(cur, k), p = prev.length ? rollup(prev, k) : null;
+    out[k] = { cur: c, prev: p, change: c != null && p ? c / p - 1 : null };
+  }
+  return { cur, prev, metrics: out };
+}
+
+// 價格走勢可選的潛能等級（有每日資料的才列），順序：全部、特殊、稀有、罕見
+function trendGrades(item) {
+  return [0, 1, 2, 3].filter(g => { const s = item && item.sales && item.sales[String(g)]; return s && (s.daily || []).length; });
+}
+const TREND_GRADE_ZH = { 0: "全部", 1: "特殊", 2: "稀有", 3: "罕見" };
+// 台灣時間的今天（YYYY-MM-DD）
+function todayTW(now = Date.now()) { return new Date(now + 8 * 3600e3).toISOString().slice(0, 10); }
+// 走勢用的每日資料：補到今天（每日資料最後一天比今天晚就用最後一天）
+function itemDays(item, grade, now) {
+  const s = item && item.sales && item.sales[String(grade)], daily = (s && s.daily) || [];
+  if (!daily.length) return [];
+  const t = todayTW(now), last = daily[daily.length - 1][0];
+  return daysOf(daily, last > t ? last : t);
+}
+
+// ───────── 首頁（home.json）：今日好貨、市場走勢、本週動向 ─────────
+// 今日好貨的 vsSold = 掛價 ÷ 成交行情 − 1（-0.83 ＝ 便宜 83%）
+function dealRef(d) { const r = 1 + Number(d && d.vsSold); return r > 0 ? d.price / r : null; }
+function dealOff(d) { return Math.round(-Number(d && d.vsSold) * 100); }
+function weekTurnover(daily) {
+  const sum = a => a.reduce((t, d) => t + (Number(d.value) || 0), 0);
+  const cur = sum((daily || []).slice(-7)), prev = sum((daily || []).slice(-14, -7));
+  return { cur, prev, change: prev ? cur / prev - 1 : null };
+}
+// 本週動向的 key：「ITEM|等級」（等級 0 ＝ 全部）
+function splitTrendKey(key) {
+  const [item, g] = String(key || "").split("|");
+  return { item, grade: g == null || g === "" ? null : Number(g) };
+}
+function fmtChange(c) {
+  if (c == null || !isFinite(c)) return "";
+  const p = Math.round(c * 100);
+  return p === 0 ? "持平" : `${p > 0 ? "▲" : "▼"} ${Math.abs(p).toLocaleString("en-US")}%`;
 }
 
 // 重點屬性：基本值＋潛能固定值（主屬性另外加上全屬性），百分比另外算
@@ -577,13 +881,16 @@ function baseValue(listing, stat) {
   return Number((listing.stats || {})[stat] ?? (listing.other || {})[stat]) || 0;
 }
 
-function condMatches(listing, c) {
+// 主屬性條件：{kind:"focus", value:12} → 主屬性合計（主屬性% ＋ 全屬性%；武器看攻擊／魔攻%）≥ 12
+function condMatches(listing, c, item) {
+  if (c.kind === "focus") return !item || focusOf(listing, item).value >= Number(c.value || 0);
   if (c.kind === "base") return baseValue(listing, c.stat) >= Number(c.value || 0);
   const n = (listing.lines || []).filter(l => lineMatches(l, c)).length;
   return n >= (Number(c.lines) || 1);
 }
 
 function condLabel(c) {
+  if (c.kind === "focus") return `主屬性合計 ${c.value || 0}% 以上`;
   const name = ((c.kind === "base" ? BASE_STATS : POT_STATS).find(s => s[0] === c.stat) || [c.stat, c.stat])[1];
   if (c.kind === "base") return `素質 ${name} ${c.value || 0} 以上`;
   const unit = c.type === "pct" ? "%" : "";
@@ -594,6 +901,15 @@ function condLabel(c) {
 }
 
 // ───────── 篩選與排序（交易所分頁） ─────────
+// 市場資料的每件裝備成交索引（同一份資料只算一次）
+const _idxCache = new WeakMap();
+function marketIndex(market, key) {
+  let c = _idxCache.get(market);
+  if (!c) { c = new Map(); _idxCache.set(market, c); }
+  if (!c.has(key)) c.set(key, buildDealIndex((market.items || {})[key], ((market.sold || {})[key]) || []));
+  return c.get(key);
+}
+
 function filterListings(market, f) {
   const items = market.items || {};
   const out = [];
@@ -604,12 +920,15 @@ function filterListings(market, f) {
     if (f.cat && it.category !== f.cat) continue;
     if (!itemForJob(it, f.job)) continue;
     if (!itemMatches(it, f.q)) continue;
-    if (f.conds && f.conds.length && !f.conds.every(c => condMatches(l, c))) continue;
-    out.push({ l, it, deal: dealPct(l, it), hot: hotValue(l, f.hot || "watt") });
+    if (f.conds && f.conds.length && !f.conds.every(c => condMatches(l, c, it))) continue;
+    const info = dealInfo(l, it, marketIndex(market, l.item));
+    if (f.dealOnly && !(info && info.deal)) continue;
+    out.push({ l, it, info, deal: info && info.basis ? info.pct : null, hot: hotValue(l, f.hot || "watt") });
   }
   const by = {
     price: (a, b) => a.l.price - b.l.price,
     deal: (a, b) => (b.deal ?? -999) - (a.deal ?? -999) || a.l.price - b.l.price,
+    focus: (a, b) => (b.info ? b.info.focus.value : 0) - (a.info ? a.info.focus.value : 0) || a.l.price - b.l.price,
     hot: (a, b) => b.hot.flat - a.hot.flat || b.hot.percent - a.hot.percent || a.l.price - b.l.price,
     new: (a, b) => (b.l.listedAt || 0) - (a.l.listedAt || 0),
   }[f.sort || "price"];
@@ -620,7 +939,7 @@ function summarize(rows) {
   const prices = rows.map(r => r.l.price).sort((a, b) => a - b);
   const median = prices.length ? (prices.length % 2 ? prices[(prices.length - 1) / 2]
     : (prices[prices.length / 2 - 1] + prices[prices.length / 2]) / 2) : null;
-  return { count: rows.length, min: prices[0] ?? null, median, cheap: rows.filter(r => r.deal != null && r.deal >= 25).length };
+  return { count: rows.length, min: prices[0] ?? null, median, cheap: rows.filter(r => r.info && r.info.deal).length };
 }
 
 // ───────── 單一物品（明細、關注） ─────────
@@ -638,21 +957,6 @@ function parseItemFile(json, key) {
 function cheapestListing(listings, minGrade) {
   const g = Number(minGrade) || 0;
   return listings.filter(l => l.grade >= g).sort((a, b) => a.price - b.price)[0] || null;
-}
-
-// 潛能行情表：每個等級的成交統計＋目前在售
-function gradeTable(item, listings) {
-  return [3, 2, 1, 0].map(g => {
-    const s = gradeSales(item, g), ls = listings.filter(l => l.grade === g);
-    return { grade: g, sold: s ? s.n : 0, median: s ? s.median : null, p25: s ? s.p25 : null, p75: s ? s.p75 : null,
-      onSale: ls.length, low: ls.length ? Math.min(...ls.map(l => l.price)) : null };
-  }).filter(r => r.sold || r.onSale);
-}
-
-// 走勢：某等級每天的成交 [日期, 筆數, 中位, 最低, 最高]
-function dailySeries(item, grade, days = 30) {
-  const s = gradeSales(item, grade);
-  return s && Array.isArray(s.daily) ? s.daily.slice(-days).map(d => ({ date: d[0], n: d[1], median: d[2], min: d[3], max: d[4] })) : [];
 }
 
 // 舊版（官方交易所）關注清單 → 新網站的物品；用韓文名稱對應
@@ -679,7 +983,7 @@ function niceTicks(lo, hi, n = 3) {
 if (typeof module !== "undefined") {
   module.exports = { fmtPrice, fmtShort, fmtCompact, withShort, parsePrice, fmtTime, norm, slotLabel, jobsLabel,
     itemMatches, itemForJob, gradeSales, totalSold, dealPct, hotValue, hotLabel, potentialText, pctText, upgradeText,
-    filterListings, summarize, lineMatches, condMatches, condLabel, baseValue, POT_STATS, BASE_STATS, PCT_ONLY, parseItemFile, cheapestListing, gradeTable, dailySeries, migrateWatch, niceTicks,
+    filterListings, summarize, lineMatches, wearersOf, focusOf, groupLabel, quantile, statsOf, sigOf, buildDealIndex, dealInfo, allSales, buildLadder, roundPrice, sellOptions, defaultSellOption, sellSuggest, daysOf, rollup, trendSummary, marketIndex, METRICS, trendGrades, todayTW, itemDays, dealRef, dealOff, weekTurnover, splitTrendKey, fmtChange, condMatches, condLabel, baseValue, POT_STATS, BASE_STATS, PCT_ONLY, parseItemFile, cheapestListing, migrateWatch, niceTicks,
     GRADE_ZH, CAT_ZH, SLOT_ZH, JOBS, CATS, GRADES, SORTS, HOTS, BASE_ZH };
 }
 
@@ -700,12 +1004,22 @@ const ICON = {
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></svg>',
   more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
 };
 const img = (it, cls = "ico") => it && it.icon
   ? `<img class="${cls}" src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="${cls}"></span>`;
 const gtag = g => `<span class="gtag g${Number(g) || 0}">${esc(GRADE_ZH[g] ?? "")}</span>`;
-const dealTag = d => d == null || d < 10 ? "" : `<span class="deal${d < 25 ? " mild" : ""}">便宜 ${d}%</span>`;
+// 便宜／貴多少（跟網站一樣：同潛能 → 同主屬性數值 → 同等級的成交中位比）
+const dealTag = info => !info || !info.basis || info.pct == null ? ""
+  : info.pct >= 10 ? `<span class="deal${info.deal ? "" : " mild"}">便宜 ${info.pct}%</span>`
+  : info.pct <= -10 ? `<span class="deal pricey">貴 ${Math.min(-info.pct, 999)}%</span>` : "";
+const focusTag = (l, it) => {
+  if (!l.grade) return "";
+  const f = focusOf(l, it);
+  return f.value ? `<span class="ftag">${esc(f.focus)} ${f.value}%</span>` : "";
+};
+const chgHtml = c => { const t = fmtChange(c); return t ? `<span class="chg ${c > 0.004 ? "up" : c < -0.004 ? "down" : "flat"}">${esc(t)}</span>` : ""; };
 
 // ───────── 資料來源：先讀網站的即時來源，失敗改讀每小時更新的備份 ─────────
 class SrcError extends Error {}
@@ -714,6 +1028,7 @@ class Source {
     this.chain = Promise.resolve(); this.last = 0;
     this.live = undefined; this.liveAt = 0; this.mode = "";
     this.market = null; this.marketAt = 0; this.marketP = null;
+    this.home = null; this.homeAt = 0; this.homeP = null;
   }
   queue(fn) {
     const p = this.chain.then(async () => {
@@ -763,6 +1078,15 @@ class Source {
     }
     return this.marketP;
   }
+  homeData(force) {
+    if (!force && this.home && Date.now() - this.homeAt < MARKET_TTL) return Promise.resolve(this.home);
+    if (!this.homeP) {
+      this.homeP = this.get("home.json")
+        .then(h => { this.home = h; this.homeAt = Date.now(); return h; })
+        .finally(() => { this.homeP = null; });
+    }
+    return this.homeP;
+  }
   async item(key) { return parseItemFile(await this.get(`item/${encodeURIComponent(key)}.json`), key); }
   modeText() { return this.mode === "live" ? "即時來源" : this.mode === "static" ? "每小時備份" : ""; }
 }
@@ -774,14 +1098,15 @@ const S = {
   log: store.get("mmv.log", []),
   notice: store.get("mmv2.notice", ""),
   rt: {}, tab: "watch", nextAt: 0, refreshing: false, timer: null, due: false, alertMsg: "",
-  mk: Object.assign({ q: "", job: "", cat: "", grade: "", sort: "price", hot: "watt", conds: [] }, store.get("mmv2.filters", {}),
+  home: { busy: false, err: "", list: "turnover" },
+  mk: Object.assign({ q: "", job: "", cat: "", grade: "", sort: "price", hot: "watt", conds: [], dealOnly: false }, store.get("mmv2.filters", {}),
     { shown: 40, rows: null, busy: false, err: "" }),
   detail: null, sheet: null,
 };
 if (!store.get("mmv3.fast", false)) { S.set.interval = 1; store.set("mmv.settings", S.set); store.set("mmv3.fast", true); }
 const saveWatch = () => store.set("mmv2.watch", S.watch);
 const saveSet = () => store.set("mmv.settings", S.set);
-const saveFilters = () => { const { q, job, cat, grade, sort, hot, conds } = S.mk; store.set("mmv2.filters", { q, job, cat, grade, sort, hot, conds }); };
+const saveFilters = () => { const { q, job, cat, grade, sort, hot, conds, dealOnly } = S.mk; store.set("mmv2.filters", { q, job, cat, grade, sort, hot, conds, dealOnly }); };
 
 // 潛能文字，符合目前條件的那幾排用黃色標起來
 function potentialHtml(l) {
@@ -809,10 +1134,11 @@ function setSourceStatus(err) {
 // ───────── 分頁 ─────────
 function showTab(tab) {
   S.tab = tab;
-  for (const v of ["watch", "market", "settings"]) $(`#view-${v}`).hidden = v !== tab;
+  for (const v of ["watch", "home", "market", "settings"]) $(`#view-${v}`).hidden = v !== tab;
   document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   window.scrollTo(0, 0);
   if (tab === "market" && !S.mk.rows && !S.mk.busy) loadMarket();
+  if (tab === "home") { if (!src.home || Date.now() - src.homeAt >= MARKET_TTL) loadHome(); else renderHome(); }
   if (tab === "settings") renderSettings();
 }
 
@@ -825,7 +1151,7 @@ function cardHtml(w) {
   const meta = [];
   if (w.target) meta.push(`目標 <b class="num">${fmtPrice(w.target)}</b>`);
   if (rt.count != null) meta.push(`在售 <b class="num">${rt.count}</b>`);
-  if (rt.median) meta.push(`同等級行情 <b class="num">${fmtCompact(rt.median)}</b>`);
+  if (rt.info && rt.info.basis) meta.push(`${esc(rt.info.label)}行情 <b class="num">${fmtCompact(rt.info.median)}</b>`);
   if (rt.err) meta.push(`<span style="color:var(--bad)">${esc(rt.err)}</span>`);
   return `<article class="card wcard${hit ? " hit" : ""}${none ? " none-sell" : ""}" data-key="${esc(w.key)}" tabindex="0">
     <div class="whead">${img({ icon: w.icon })}<div style="flex:1;min-width:0">
@@ -834,7 +1160,7 @@ function cardHtml(w) {
       <div class="wprice"><span class="big num">${price}</span>${w.last >= 10000 ? `<span class="short">${fmtShort(w.last)}</span>` : ""}${rt.change ? `<span class="chg ${rt.dir}">${esc(rt.change)}</span>` : ""}</div>
     </div></div>
     ${meta.length ? `<div class="wmeta">${meta.map(m => `<span>${m}</span>`).join("")}</div>` : ""}
-    ${c ? `<div class="wline">${gtag(c.grade)}${c.lines && c.lines.length ? `<span>${esc(potentialText(c))}</span>` : ""}<span>${esc(c.seller || "")}</span>${dealTag(rt.deal)}</div>` : ""}
+    ${c ? `<div class="wline">${gtag(c.grade)}${rt.item ? focusTag(c, rt.item) : ""}${c.lines && c.lines.length ? `<span>${esc(potentialText(c))}</span>` : ""}<span>${esc(c.seller || "")}</span>${dealTag(rt.info)}</div>` : ""}
   </article>`;
 }
 
@@ -902,7 +1228,7 @@ async function refreshAll() {
         const f = await src.item(w.key);
         if (f.item && !w.icon) w.icon = f.item.icon;
         const pool = f.listings.filter(l => l.grade >= (w.minGrade || 0));
-        applyResult(w, f.item, pool[0] || null, pool.length);
+        applyResult(w, f.item, pool[0] || null, pool.length, f.item ? buildDealIndex(f.item, f.sold) : null);
         rt.err = "";
       } catch (e) { rt.err = e.message; anyErr = e; }
       renderWatch();
@@ -911,15 +1237,14 @@ async function refreshAll() {
     setSourceStatus(anyErr && !src.mode ? anyErr : null);
     if (S.detail && S.detail.listings) loadDetail(true);   // 明細頁開著就順便更新（不清空畫面）
     if (S.tab === "market" && S.set.autoMarket && src.market && Date.now() - src.marketAt >= MARKET_TTL) loadMarket(true);
+    if (S.tab === "home" && src.home && Date.now() - src.homeAt >= MARKET_TTL) loadHome(true);
   } finally { setRefreshing(false); scheduleNext(); }
 }
 
-function applyResult(w, item, cheapest, count) {
+function applyResult(w, item, cheapest, count, idx) {
   const rt = S.rt[w.key] || (S.rt[w.key] = {});
   rt.checked = true; rt.count = count; rt.cheapest = cheapest; rt.item = item;
-  rt.deal = cheapest ? dealPct(cheapest, item) : null;
-  const gs = cheapest ? gradeSales(item, cheapest.grade) : null;
-  rt.median = gs ? gs.median : null;
+  rt.info = cheapest && item ? dealInfo(cheapest, item, idx) : null;
   const nw = cheapest ? Math.trunc(Number(cheapest.price)) : null, old = w.last;
   if (nw != null && old != null && nw !== old) {
     const d = nw - old;
@@ -1046,15 +1371,17 @@ function lcardHtml(r, i) {
       <div class="lc-top"><span class="lc-name">${esc(it.name)}</span>${gtag(l.grade)}</div>
       <div class="lc-sub">${esc(slotLabel(it))}${it.level ? ` Lv${it.level}` : ""}　${esc(l.seller || "")}</div>
       ${l.lines && l.lines.length ? `<div class="lc-pot">${potentialHtml(l)}</div>` : ""}
-      ${hot ? `<div class="lc-hot">重點 ${esc(hot)}</div>` : ""}
+      ${hot || focusTag(l, it) ? `<div class="lc-hot">${focusTag(l, it)}${hot ? `<span>重點 ${esc(hot)}</span>` : ""}</div>` : ""}
     </div>
-    <div class="lc-side"><div class="lc-price num">${fmtCompact(l.price)}</div>${dealTag(r.deal)}</div>
+    <div class="lc-side"><div class="lc-price num">${fmtCompact(l.price)}</div>${dealTag(r.info)}
+      ${r.info && r.info.basis ? `<div class="lc-ref">${esc(r.info.label)} ${fmtCompact(r.info.median)}</div>` : ""}</div>
   </button>`;
 }
 
 function renderConds() {
   const cs = S.mk.conds || [];
-  $("#conds").innerHTML = cs.map((c, i) => `<span class="cond">${esc(condLabel(c))}<button data-del="${i}" aria-label="刪除這個條件">×</button></span>`).join("")
+  $("#conds").innerHTML = `<button class="deal-only${S.mk.dealOnly ? " on" : ""}" id="deal-only" aria-pressed="${S.mk.dealOnly}">只看低於行情</button>`
+    + cs.map((c, i) => `<span class="cond">${esc(condLabel(c))}<button data-del="${i}" aria-label="刪除這個條件">×</button></span>`).join("")
     + `<button class="add-cond" id="add-cond">＋ 潛能／素質條件</button>`;
 }
 
@@ -1064,6 +1391,7 @@ function openCondSheet() {
   const chips = (opts, cur, attr, disabled = () => false) => opts.map(([v, t]) =>
     `<button class="chip${String(v) === String(cur) ? " on" : ""}" ${attr}="${v}"${disabled(v) ? " disabled" : ""}>${t}</button>`).join("");
   const draft = () => {
+    if (st.kind === "focus") return { kind: "focus", value: Number(st.value) || 0 };
     const c = { kind: st.kind, stat: st.stat };
     if (st.kind === "base") c.value = Number(st.value) || 0;
     else Object.assign(c, { type: PCT_ONLY.has(st.stat) ? "pct" : st.type, value: st.value === "" ? null : Number(st.value), cmp: st.cmp, lines: st.lines });
@@ -1071,8 +1399,16 @@ function openCondSheet() {
   };
   const body = () => {
     const pot = st.kind === "pot", pctOnly = PCT_ONLY.has(st.stat);
-    return `<h3>新增條件</h3>
-      <div class="pick">${chips([["pot", "潛能"], ["base", "素質"]], st.kind, "data-k")}</div>
+    const kinds = `<h3>新增條件</h3>
+      <div class="pick">${chips([["pot", "潛能"], ["focus", "主屬性合計"], ["base", "素質"]], st.kind, "data-k")}</div>`;
+    if (st.kind === "focus") return `${kinds}
+      <p class="note" style="margin:10px 0 0">防具、飾品：穿的職業的主屬性 % ＋ 全屬性 %，三排加起來（例如 LUK 9% ＋ LUK 6% ＋ 全屬性 3% ＝ 18%）。武器看攻擊力 % 或魔法攻擊力 %。</p>
+      <label class="lbl">最少要幾 %</label>
+      <div class="valrow"><input id="c-val" inputmode="numeric" placeholder="例如 15" value="${esc(st.value)}"><span>% 以上</span></div>
+      <div class="preview" id="c-prev">${esc(condLabel(draft()))}</div>
+      <div class="err">${esc(st.err)}</div>
+      <div class="actions"><button class="btn" data-a="no">取消</button><button class="btn primary" data-a="ok">加入條件</button></div>`;
+    return `${kinds}
       <label class="lbl">${pot ? "潛能屬性" : "素質屬性"}</label>
       <div class="pick">${chips(pot ? POT_STATS : BASE_STATS, st.stat, "data-s")}</div>
       ${pot ? `<label class="lbl">數值類型</label>
@@ -1105,6 +1441,7 @@ function openCondSheet() {
         else if (d.a === "no") return closeSheet();
         else if (d.a === "ok") {
           if (st.kind === "base" && !(Number(st.value) > 0)) { st.err = "素質條件要填最少多少，例如 80"; redraw(); return; }
+          if (st.kind === "focus" && !(Number(st.value) > 0)) { st.err = "要填最少幾 %，例如 15"; redraw(); return; }
           S.mk.conds = [...(S.mk.conds || []), draft()];
           closeSheet(); applyFilters(); toast("已加入條件");
           return;
@@ -1136,10 +1473,10 @@ function renderMarket() {
   $("#msum").innerHTML = `<div><b class="num">${sm.count.toLocaleString("en-US")}</b><span>在售掛單</span></div>
     <div><b class="num">${fmtCompact(sm.min)}</b><span>最低</span></div>
     <div><b class="num">${fmtCompact(sm.median)}</b><span>掛價中位</span></div>
-    <div><b class="num">${sm.cheap}</b><span>便宜 25% 以上</span></div>`;
+    <div><b class="num">${sm.cheap}</b><span>低於行情</span></div>`;
   $("#mlist").innerHTML = mk.rows.length
     ? mk.rows.slice(0, mk.shown).map(lcardHtml).join("")
-    : `<div class="empty card"><strong>沒有符合的掛單</strong>換個關鍵字，或把篩選條件放寬一點${(mk.conds || []).length ? "（可以點條件旁邊的 × 刪掉）" : ""}。</div>`;
+    : `<div class="empty card"><strong>沒有符合的掛單</strong>換個關鍵字，或把篩選條件放寬一點${(mk.conds || []).length ? "（可以點條件旁邊的 × 刪掉）" : ""}${mk.dealOnly ? "，也可以關掉「只看低於行情」" : ""}。</div>`;
   $("#mmore").hidden = mk.rows.length <= mk.shown;
   $("#mmore").textContent = `顯示更多（還有 ${(mk.rows.length - mk.shown).toLocaleString("en-US")} 筆）`;
   const m = src.market;
@@ -1173,10 +1510,107 @@ async function loadMarket(force) {
   } finally { mk.busy = false; }
 }
 
+// ───────── 行情（今日好貨、市場走勢、本週動向） ─────────
+const HOME_LISTS = [["turnover", "成交額最高"], ["risers", "漲最多"], ["fallers", "跌最多"]];
+
+function homeDealHtml(d, i) {
+  const ref = dealRef(d), lines = (d.lines || []).map(t => String(t).replace(/\s*:\s*/, ""));
+  return `<button class="hrow" data-deal="${i}">
+    ${img(d)}
+    <div class="hr-main">
+      <div class="hr-top"><span class="hr-name">${esc(d.name)}</span>${d.enhanced ? `<span class="enh">+${esc(d.enhanced)}</span>` : ""}${gtag(d.grade)}</div>
+      ${lines.length ? `<div class="hr-sub">${esc(lines.join("／"))}</div>` : ""}
+    </div>
+    <div class="hr-side"><div class="hr-price num">${fmtCompact(d.price)}</div><span class="deal">便宜 ${dealOff(d)}%</span>
+      ${ref ? `<div class="hr-ref">行情 ${fmtCompact(ref)}</div>` : ""}</div>
+  </button>`;
+}
+
+function homeTrendHtml(x, i, list) {
+  const { grade } = splitTrendKey(x.key);
+  return `<button class="hrow" data-trend="${i}">
+    ${img(x)}
+    <div class="hr-main">
+      <div class="hr-top"><span class="hr-name">${esc(x.name)}</span>${grade ? gtag(grade) : ""}</div>
+      <div class="hr-sub">${esc(x.detail || "")}${x.turnover ? `　本週成交 ${fmtCompact(x.turnover)}` : ""}</div>
+    </div>
+    <div class="hr-side"><div class="hr-price num">${fmtCompact(x.price)}</div>
+      ${list !== "turnover" && x.change != null ? chgHtml(x.change) : `<div class="hr-ref">成交價</div>`}</div>
+  </button>`;
+}
+
+function homeLists(h) {
+  const tr = (h && h.trends) || {}, pick = { turnover: tr.top, risers: tr.risers, fallers: tr.fallers }[S.home.list];
+  return (pick || []).filter(x => !x.group || x.group === "equip");
+}
+
+function renderHome() {
+  const el = $("#home"), h = src.home, H = S.home;
+  if (!h) {
+    el.innerHTML = H.err
+      ? `<div class="empty card"><strong>讀不到行情資料</strong>${esc(H.err)}<br><br><button class="btn" data-act="home-retry">再試一次</button></div>`
+      : `<div class="loading">讀取行情中…</div>`;
+    return;
+  }
+  const deals = (h.deals && h.deals.top) || [], tr = h.trends || {}, wk = weekTurnover(tr.daily);
+  const rows = homeLists(h);
+  el.innerHTML = `
+    <section class="card hsec">
+      <div class="hs-head"><h3>今日好貨</h3><span class="hs-count">共 <b class="num">${(h.deals && h.deals.count) || deals.length}</b> 筆</span></div>
+      <p class="hs-note">掛價比最近同潛能的成交便宜很多的掛單，點進去看細節。</p>
+      <div class="hlist">${deals.length ? deals.map(homeDealHtml).join("") : `<div class="hs-empty">現在沒有特別便宜的掛單</div>`}</div>
+      <button class="btn block" data-act="all-deals">到交易所看全部低於行情的掛單</button>
+    </section>
+    <section class="card hsec">
+      <div class="hs-head"><h3>市場走勢</h3></div>
+      <div class="hkpi"><b class="num">${fmtCompact(tr.turnover || wk.cur)}</b><span>近 7 天全部裝備的成交額</span>${wk.change != null ? `<span class="hk-chg">比前 7 天 ${chgHtml(wk.change)}</span>` : ""}</div>
+      <svg class="chart" id="hchart" height="190" role="img" aria-label="近 30 天每天的成交額"></svg>
+      <p class="hs-note">每天的成交額（近 30 天）。按住圖表左右滑可以看每一天。</p>
+    </section>
+    <section class="card hsec">
+      <div class="hs-head"><h3>本週動向</h3></div>
+      <div class="minitabs" role="tablist">${HOME_LISTS.map(([k, t]) => `<button role="tab" data-hl="${k}" class="${H.list === k ? "on" : ""}" aria-selected="${H.list === k}">${t}</button>`).join("")}</div>
+      <div class="hlist">${rows.length ? rows.map((x, i) => homeTrendHtml(x, i, H.list)).join("") : `<div class="hs-empty">這週還沒有資料</div>`}</div>
+    </section>
+    <p class="src-note">資料時間 ${fmtTime(Date.parse(h.fetchedAt)) || fmtTime(src.homeAt)}（${src.modeText()}）　資料來源：玩樂宇宙大解密</p>`;
+  const daily = tr.daily || [];
+  drawChart($("#hchart"), {
+    labels: daily.map(d => d.date), cur: daily.map(d => Number(d.value) || 0), zero: true,
+    tip: i => [daily[i].date, `成交額 ${fmtCompact(daily[i].value)}`],
+  });
+}
+
+async function loadHome(force) {
+  const H = S.home;
+  if (H.busy) return;
+  H.busy = true; H.err = "";
+  if (!src.home) renderHome();
+  const y = window.scrollY;
+  try {
+    await src.homeData(force);
+    setSourceStatus();
+    if (S.tab === "home") { renderHome(); window.scrollTo(0, y); }
+  } catch (e) {
+    if (src.home) toast(`行情更新失敗：${e.message}`);
+    else { H.err = e.message; setSourceStatus(e); renderHome(); }
+  } finally { H.busy = false; }
+}
+
+// 從行情頁跳到交易所，只看低於行情的掛單
+function showAllDeals() {
+  Object.assign(S.mk, { q: "", job: "", cat: "", grade: "", conds: [], dealOnly: true, sort: "deal" });
+  fillSelect($("#f-cat"), CATS, ""); fillSelect($("#f-grade"), GRADES, ""); $("#f-sort").value = "deal";
+  saveFilters();
+  if (src.market) applyFilters();
+  showTab("market");
+  toast("已切到「只看低於行情」，由便宜最多排起");
+}
+
 // ───────── 明細頁 ─────────
-function openDetail(key, focusId) {
+function openDetail(key, focusId, opt = {}) {
   const seed = (src.market && src.market.items[key]) || null;
-  S.detail = { key, item: seed, listings: null, sold: [], tab: "list", gradeFilter: "", trendGrade: null, err: "", focusId };
+  S.detail = { key, item: seed, listings: null, sold: [], idx: null, ladder: null, tab: opt.tab || "list", gradeFilter: "",
+    lgroup: null, tr: { grade: opt.trendGrade ?? null, metric: "price", range: 30 }, sellId: null, err: "", focusId };
   const page = $("#detail");
   page.innerHTML = `<div class="page-bar">
       <button class="icon-btn" data-act="back" aria-label="返回">${ICON.back}</button>
@@ -1193,7 +1627,7 @@ function closeDetail() { S.detail = null; $("#detail").hidden = true; $("#detail
 function renderDetailHead() {
   const d = S.detail;
   if (!d || !d.item) { if (d) $("#d-head").innerHTML = ""; return; }
-  const it = d.item, ls = d.listings || [];
+  const it = d.item, ls = d.listings || [], all = allSales(it);
   $("#detail .page-bar h2").textContent = it.name;
   const chips = [slotLabel(it), it.level ? `Lv${it.level}` : "", jobsLabel(it), it.upgradeSlots ? `可上卷 ${it.upgradeSlots} 次` : ""].filter(Boolean);
   const w = findWatch(it.key);
@@ -1202,15 +1636,15 @@ function renderDetailHead() {
     <div class="kpis">
       <div class="kpi"><div class="v num">${d.listings ? (ls.length ? fmtCompact(ls[0].price) : "沒人賣") : "—"}</div><div class="c">目前最低</div></div>
       <div class="kpi"><div class="v num">${d.listings ? ls.length : "—"}</div><div class="c">在售</div></div>
-      <div class="kpi"><div class="v num">${totalSold(it).toLocaleString("en-US")}</div><div class="c">近 30 天成交</div></div>
+      <div class="kpi"><div class="v num">${all ? all.n.toLocaleString("en-US") : 0}<small> 筆</small></div><div class="c">近 30 天成交${all && all.median ? `<br>中位 ${fmtCompact(all.median)}` : ""}</div></div>
     </div>
     <button class="btn ${w ? "" : "primary"} block" data-act="watch">${w ? `已關注｜目標 ${w.target ? fmtCompact(w.target) : "未設定"}${w.minGrade ? `｜${GRADE_ZH[w.minGrade]}以上` : ""}（點這裡修改）` : "加入關注"}</button>`;
 }
 
+const DETAIL_TABS = [["list", "在售掛單"], ["ladder", "潛能行情"], ["trend", "價格走勢"], ["sell", "我要賣"]];
 function renderDetailSeg() {
   const d = S.detail;
-  $("#d-seg").innerHTML = [["list", "在售掛單"], ["grades", "潛能行情"], ["trend", "成交走勢"]]
-    .map(([k, t]) => `<button data-seg="${k}" class="${d.tab === k ? "on" : ""}">${t}</button>`).join("");
+  $("#d-seg").innerHTML = DETAIL_TABS.map(([k, t]) => `<button data-seg="${k}" class="${d.tab === k ? "on" : ""}">${t}</button>`).join("");
 }
 
 async function loadDetail(quiet) {
@@ -1221,8 +1655,10 @@ async function loadDetail(quiet) {
   try {
     const f = await src.item(d.key);
     if (S.detail !== d) return;
+    if (!(f.item || d.item)) throw new SrcError("找不到這件裝備的資料");
     d.item = f.item || d.item; d.listings = f.listings; d.sold = f.sold;
-    if (!d.item) throw new SrcError("找不到這件裝備的資料");
+    d.idx = buildDealIndex(d.item, d.sold);
+    d.ladder = buildLadder(d.item, d.listings, d.sold);
     setSourceStatus();
   } catch (e) { if (S.detail === d) d.err = e.message; }
   if (S.detail !== d) return;
@@ -1246,108 +1682,205 @@ function renderDetailBody() {
   if (!d) return;
   if (d.err) { body.innerHTML = `<div class="empty card"><strong>讀取失敗</strong>${esc(d.err)}</div>`; return; }
   if (!d.listings) { body.innerHTML = `<div class="loading">讀取中…</div>`; return; }
+  ({ list: renderListTab, ladder: renderLadderTab, trend: renderTrendTab, sell: renderSellTab }[d.tab] || renderListTab)(d, body);
+}
+
+// 在售掛單
+function renderListTab(d, body) {
   const it = d.item;
-  if (d.tab === "list") {
-    const present = [3, 2, 1, 0].filter(g => d.listings.some(l => l.grade === g));
-    const ls = d.listings.filter(l => d.gradeFilter === "" || String(l.grade) === String(d.gradeFilter));
-    body.innerHTML = gradeChips(d.gradeFilter, [["", `全部 ${d.listings.length}`], ...present.map(g => [g, `${GRADE_ZH[g]} ${d.listings.filter(l => l.grade === g).length}`])], "data-gf")
-      + (ls.length ? `<div class="card">${ls.map(l => {
-        const hot = hotLabel(l, S.mk.hot);
-        return `<button class="lrow" data-row="${esc(l.id)}">
-          <div class="ltop"><span class="lprice num">${fmtCompact(l.price)}</span>${gtag(l.grade)}${dealTag(dealPct(l, it))}<span class="lseller">${esc(l.seller || "")}</span></div>
-          ${l.lines && l.lines.length ? `<div class="lstats">${potentialHtml(l)}</div>` : ""}
-          <div class="lmeta">${hot ? `<span>${esc(hot)}</span>` : ""}<span>${esc(upgradeText(l))}</span><span>上架 ${fmtTime(l.listedAt)}</span></div>
-        </button>`;
-      }).join("")}</div>` : `<div class="empty card"><strong>目前沒有人在賣</strong>加入關注後，有人上架就會在清單裡看到。</div>`);
-  } else if (d.tab === "grades") {
-    const rows = gradeTable(it, d.listings);
-    body.innerHTML = `<p class="hint">近 30 天的成交，依潛能等級分開算。綠色＝目前最低掛價比成交中位便宜 25% 以上。</p>
-      <div class="card" style="overflow:hidden"><table class="gt num"><thead><tr><th>潛能</th><th>成交中位</th><th>成交</th><th>最低掛價</th></tr></thead><tbody>
-      ${rows.map(r => {
-        const cheap = r.low != null && r.median && r.low <= r.median * 0.75;
-        return `<tr><td>${gtag(r.grade)}</td>
-          <td>${r.median ? fmtCompact(r.median) : "—"}${r.p25 ? `<small>${fmtCompact(r.p25)}–${fmtCompact(r.p75)}</small>` : ""}</td>
-          <td>${r.sold} 筆</td>
-          <td class="${cheap ? "low-deal" : ""}">${r.low != null ? fmtCompact(r.low) : "—"}<small>在售 ${r.onSale}</small></td></tr>`;
-      }).join("")}</tbody></table></div>
-      ${d.sold && d.sold.length ? `<div class="section-title">最近成交</div><div class="card">${d.sold.slice(0, 20).map(s => `
-        <div class="lrow"><div class="ltop"><span class="lprice num">${fmtCompact(s.price)}</span>${gtag(s.grade)}
-        <span class="lseller">${esc(pctText(s.pct))}</span></div></div>`).join("")}</div>` : ""}`;
-  } else {
-    const grades = [3, 2, 1, 0].filter(g => dailySeries(it, g).length);
-    if (d.trendGrade == null || !grades.includes(d.trendGrade)) d.trendGrade = grades[0] ?? null;
-    const series = d.trendGrade == null ? [] : dailySeries(it, d.trendGrade);
-    body.innerHTML = (grades.length ? gradeChips(d.trendGrade, grades.map(g => [g, GRADE_ZH[g]]), "data-tg") : "")
-      + `<div class="card chart-card"><h4>${d.trendGrade != null ? `${GRADE_ZH[d.trendGrade]}　` : ""}每天成交中位價</h4>
-      <p>近 30 天有成交的日子。按住圖表左右滑可以看每天的數字。</p>
-      <svg id="chart" height="210"></svg>
-      <table class="days num"><thead><tr><th>日期</th><th>成交</th><th>中位價</th><th>最低</th></tr></thead><tbody>
-      ${[...series].reverse().map(p => `<tr><td>${esc(p.date.slice(5).replace("-", "/"))}</td><td>${p.n}</td><td>${fmtCompact(p.median)}</td><td>${fmtCompact(p.min)}</td></tr>`).join("")}
-      </tbody></table></div>`;
-    drawChart(series);
+  const present = [3, 2, 1, 0].filter(g => d.listings.some(l => l.grade === g));
+  const ls = d.listings.filter(l => d.gradeFilter === "" || String(l.grade) === String(d.gradeFilter));
+  body.innerHTML = gradeChips(d.gradeFilter, [["", `全部 ${d.listings.length}`], ...present.map(g => [g, `${GRADE_ZH[g]} ${d.listings.filter(l => l.grade === g).length}`])], "data-gf")
+    + (ls.length ? `<div class="card">${ls.map(l => {
+      const hot = hotLabel(l, S.mk.hot), info = dealInfo(l, it, d.idx);
+      return `<button class="lrow" data-row="${esc(l.id)}">
+        <div class="ltop"><span class="lprice num">${fmtCompact(l.price)}</span>${gtag(l.grade)}${focusTag(l, it)}${dealTag(info)}<span class="lseller">${esc(l.seller || "")}</span></div>
+        ${l.lines && l.lines.length ? `<div class="lstats">${potentialHtml(l)}</div>` : ""}
+        <div class="lmeta">${info && info.basis ? `<span class="basis">${esc(info.label)}行情 ${fmtCompact(info.median)}（${info.n} 筆）</span>` : ""}${hot ? `<span>${esc(hot)}</span>` : ""}<span>${esc(upgradeText(l))}</span><span>上架 ${fmtTime(l.listedAt)}</span></div>
+      </button>`;
+    }).join("")}</div>` : `<div class="empty card"><strong>目前沒有人在賣</strong>加入關注後，有人上架就會在清單裡看到。</div>`);
+}
+
+const ladderValue = (g, r) => !r.grade ? "" : !r.value ? "" : g.unit ? `${r.value}${g.unit}` : `+${r.value}`;
+
+// 潛能行情：主屬性分組（武器依每一種潛能）
+function renderLadderTab(d, body) {
+  const lad = d.ladder || [], weapon = isWeapon(d.item);
+  if (!lad.length) {
+    body.innerHTML = `<div class="empty card"><strong>還算不出潛能行情</strong>近 30 天沒有成交紀錄，也沒有人在賣。</div>`;
+    return;
   }
+  if (!lad.some(g => g.stat === d.lgroup)) d.lgroup = lad[0].stat;
+  const g = lad.find(x => x.stat === d.lgroup);
+  body.innerHTML = `<p class="hint">${weapon
+      ? "武器依每一種潛能分開算：同一個數值近 30 天的成交中位和目前最低掛價。"
+      : "依主屬性分組：穿這件的職業的主屬性 % ＋ 全屬性 %，三排加起來。例如 LUK 9% ＋ 全屬性 3% 算 LUK 12%。"}
+      綠色＝目前有人掛得比成交中位便宜 25% 以上。點一列可以看該掛多少。</p>
+    ${gradeChips(d.lgroup, lad.map(x => [x.stat, `${esc(x.stat)}<small class="cnt">${x.n} 筆</small>`]), "data-lg")}
+    <div class="card" style="overflow:hidden"><table class="gt num"><thead><tr><th>潛能</th><th>成交中位</th><th>成交</th><th>最低掛價</th></tr></thead><tbody>
+    ${g.rows.map(r => {
+      const cheap = r.ask != null && r.median && r.ask <= r.median * 0.75;
+      return `<tr data-lrow="${esc(`${g.stat}|${r.grade}|${r.value}`)}"><td>${gtag(r.grade)}<b class="lv">${esc(ladderValue(g, r))}</b></td>
+        <td>${r.median ? fmtCompact(r.median) : "—"}${r.n >= 4 ? `<small>${fmtCompact(r.p25)}–${fmtCompact(r.p75)}</small>` : ""}</td>
+        <td>${r.n} 筆</td>
+        <td class="${cheap ? "low-deal" : ""}">${r.ask != null ? fmtCompact(r.ask) : "—"}</td></tr>`;
+    }).join("")}</tbody></table></div>
+    ${d.sold && d.sold.length ? `<div class="section-title">最近成交</div><div class="card">${d.sold.slice(0, 20).map(s => {
+      const f = focusOf(s, d.item);
+      return `<div class="lrow"><div class="ltop"><span class="lprice num">${fmtCompact(s.price)}</span>${gtag(s.grade)}
+        ${s.grade && f.value && !weapon ? `<span class="ftag">${esc(f.focus)} ${f.value}%</span>` : ""}<span class="lseller">${esc(pctText(s.pct))}</span></div></div>`;
+    }).join("")}</div>` : ""}`;
+}
+
+// 價格走勢
+const METRIC_NOTE = {
+  price: "成交價＝近 7 天的成交依筆數加權平均，比單日中位穩，不容易被一兩筆怪價格帶走。",
+  volume: "每天成交幾筆。",
+  turnover: "每天的成交筆數 × 當天中位價，大約的成交金額。",
+  median: "當天所有成交的中位價；沒有成交的日子沿用前一天。",
+};
+const fmtMetric = (k, v) => v == null ? "—" : k === "volume" ? `${Math.round(v).toLocaleString("en-US")} 筆` : fmtCompact(v);
+
+function renderTrendTab(d, body) {
+  const it = d.item, grades = trendGrades(it), t = d.tr;
+  if (!grades.length) {
+    body.innerHTML = `<div class="empty card"><strong>還沒有成交紀錄</strong>這件裝備最近沒有人買賣，畫不出走勢。</div>`;
+    return;
+  }
+  if (t.grade == null || !grades.includes(t.grade)) t.grade = grades[0];
+  const days = itemDays(it, t.grade), sm = trendSummary(days, t.range);
+  const label = (METRICS.find(m => m[0] === t.metric) || METRICS[0])[1];
+  const cur = sm.cur, prev = sm.prev.length ? sm.prev : null;
+  body.innerHTML = gradeChips(t.grade, grades.map(g => [g, TREND_GRADE_ZH[g]]), "data-tg")
+    + `<div class="ranges">${[7, 30, 90].map(r => `<button class="${t.range === r ? "on" : ""}" data-tr="${r}">${r} 天</button>`).join("")}</div>
+    <div class="mcards">${METRICS.map(([k, name]) => {
+      const m = sm.metrics[k];
+      return `<button class="mcard${t.metric === k ? " on" : ""}" data-tm="${k}" aria-pressed="${t.metric === k}">
+        <span class="mc-t">${name}</span><b class="num">${esc(fmtMetric(k, m.cur))}</b>
+        <span class="mc-c">${m.change != null ? `比前 ${t.range} 天 ${chgHtml(m.change)}` : `前 ${t.range} 天沒有資料`}</span></button>`;
+    }).join("")}</div>
+    <div class="card chart-card">
+      <div class="ch-head"><h4>${esc(TREND_GRADE_ZH[t.grade])}・${esc(label)}</h4>
+        <div class="legend"><span><i class="lg-cur"></i>近 ${t.range} 天</span>${prev ? `<span><i class="lg-prev"></i>前 ${t.range} 天</span>` : ""}</div></div>
+      <svg class="chart" id="chart" height="210" role="img" aria-label="${esc(label)}走勢"></svg>
+      <p>${esc(METRIC_NOTE[t.metric])}按住圖表左右滑可以看每一天。</p>
+      <table class="days num"><thead><tr><th>日期</th><th>成交</th><th>單日中位</th><th>成交價</th></tr></thead><tbody>
+      ${[...cur].reverse().filter(p => p.volume).map(p => `<tr><td>${esc(p.date.slice(5).replace("-", "/"))}</td><td>${p.volume}</td><td>${fmtCompact(p.median)}</td><td>${fmtCompact(p.price)}</td></tr>`).join("")
+        || `<tr><td colspan="4" style="text-align:center;color:var(--muted)">這段期間沒有成交</td></tr>`}
+      </tbody></table></div>`;
+  const off = prev ? cur.length - prev.length : 0;
+  drawChart($("#chart"), {
+    labels: cur.map(p => p.date), cur: cur.map(p => p[t.metric]), prev: prev ? prev.map(p => p[t.metric]) : null,
+    zero: t.metric === "volume" || t.metric === "turnover", fmt: v => fmtMetric(t.metric, v),
+    tip: i => {
+      const out = [cur[i].date, `${label} ${fmtMetric(t.metric, cur[i][t.metric])}`];
+      const p = prev && prev[i - off];
+      if (p) out.push(`前期 ${p.date.slice(5).replace("-", "/")}　${fmtMetric(t.metric, p[t.metric])}`);
+      return out;
+    },
+  });
+}
+
+// 我要賣：該掛多少
+function renderSellTab(d, body) {
+  const opts = sellOptions(d.ladder || []);
+  if (!opts.length) {
+    body.innerHTML = `<div class="empty card"><strong>還算不出建議價</strong>近 30 天沒有成交紀錄，也沒有人在賣。</div>`;
+    return;
+  }
+  const o = opts.find(x => x.id === d.sellId) || defaultSellOption(opts, null, null);
+  d.sellId = o.id;
+  const sg = sellSuggest(o.row), n = sg.n;
+  const price = v => v == null ? `<b class="num">—</b>` : `<b class="num">${fmtCompact(v)}</b><small class="num">${fmtPrice(v)}</small>`;
+  const warn = n === 0 ? "這個潛能近 30 天沒有成交，只能參考目前的掛價。"
+    : n < 3 ? `這個潛能近 30 天只成交 ${n} 筆，價格僅供參考。` : "";
+  body.innerHTML = `<p class="hint">選你要賣的那件是什麼潛能，依近 30 天${isWeapon(d.item) ? "同一種潛能、同數值" : "同主屬性 %"}的成交算出建議價。</p>
+    <label class="lbl" for="sell-opt">你的裝備</label>
+    <select id="sell-opt" class="sel">${opts.map(x => `<option value="${esc(x.id)}"${x.id === o.id ? " selected" : ""}>${esc(x.label)}（成交 ${x.row.n} 筆）</option>`).join("")}</select>
+    ${warn ? `<div class="warn">${esc(warn)}</div>` : ""}
+    <div class="sell">
+      <div class="sc main"><span class="sc-t">建議掛價</span>${price(sg.suggest)}<span class="sc-m">同潛能成交的中位數，正常速度賣得掉</span></div>
+      <div class="sc"><span class="sc-t">想快賣</span>${price(sg.quick)}<span class="sc-m">${sg.quickByAsk ? `比目前最低掛價 ${fmtCompact(sg.ask)} 再低一點` : "成交價偏低的那一段（前 25%）"}</span></div>
+      <div class="sc"><span class="sc-t">不急慢慢賣</span>${price(sg.slow)}<span class="sc-m">成交價偏高的那一段（後 25%）</span></div>
+      <div class="sc wide"><span class="sc-t">目前最低掛價</span>${sg.ask != null ? price(sg.ask) : `<b>沒人在賣</b>`}<span class="sc-m">同潛能正在賣的最便宜一筆${sg.ask != null && sg.suggest && sg.ask < sg.suggest * 0.75 ? "，比行情低很多，想快賣可能要跟著降" : ""}</span></div>
+    </div>
+    <p class="hint" style="margin-top:12px">價格取整到萬（一億以上取整到百萬）。成交紀錄只記主屬性 %，其他潛能（像 HP、防禦）不影響這裡的分組。</p>`;
 }
 
 function tipHtml(l) {
-  const it = (S.detail && S.detail.item) || (src.market && src.market.items[l.item]) || { name: "" };
+  const it = (S.detail && S.detail.item && S.detail.item.key === l.item && S.detail.item) || (src.market && src.market.items[l.item]) || { name: "" };
+  const idx = S.detail && S.detail.idx && S.detail.key === l.item ? S.detail.idx
+    : src.market && src.market.items[l.item] ? marketIndex(src.market, l.item) : null;
+  const info = it.key ? dealInfo(l, it, idx) : null;
   const base = [];
   for (const [k, v] of Object.entries(l.stats || {})) if (Number(v)) base.push([BASE_ZH[k] || k, v]);
   for (const [k, v] of Object.entries(l.other || {})) if (Number(v)) base.push([BASE_ZH[k] || k, v]);
-  const deal = dealPct(l, it), gs = gradeSales(it, l.grade);
-  const meta = [upgradeText(l), l.attempts ? `已上卷 ${l.attempts} 次` : ""].filter(Boolean);
+  const f = it.key && l.grade ? focusOf(l, it) : null;
+  const meta = [upgradeText(l), l.attempts ? `已上卷 ${l.attempts} 次` : "", f && f.value ? `主屬性 ${f.focus} ${f.value}%` : ""].filter(Boolean);
+  const verdict = !info || !info.basis ? "" : info.pct >= 10 ? `　<span class="t-deal">便宜 ${info.pct}%</span>`
+    : info.pct <= -10 ? `　<span class="t-pricey">貴 ${Math.min(-info.pct, 999)}%</span>` : "";
   return `<div class="tip"><div class="t-name">${esc(it.name)}</div>
     ${meta.length ? `<div class="t-meta">${esc(meta.join("　"))}</div>` : ""}
     <div class="t-base">${base.map(([k, v]) => `<div><span>${esc(k)} : </span><b>+${esc(v)}</b></div>`).join("")}</div>
     ${l.lines && l.lines.length ? `<div class="t-pot"><h5 style="color:var(--g${l.grade || 1})">◆ ${esc(GRADE_ZH[l.grade])}潛能</h5>
       ${l.lines.map(x => `<div>${esc(x.text)}</div>`).join("")}</div>` : `<div class="t-pot"><h5 style="color:var(--tip-dim)">沒有潛能</h5></div>`}
     <div class="t-price"><span>${esc(l.seller || "")}<br>到期 ${esc(l.expires || "")}</span>
-      <span style="text-align:right">單價 <b class="num">${fmtPrice(l.price)}</b><br>${gs ? `同等級行情 ${fmtCompact(gs.median)}` : ""}${deal != null && deal >= 10 ? `　<span class="t-deal">便宜 ${deal}%</span>` : ""}</span></div></div>`;
+      <span style="text-align:right">單價 <b class="num">${fmtPrice(l.price)}</b><br>${info && info.basis ? `${esc(info.label)}行情 ${fmtCompact(info.median)}（${info.n} 筆）` : "行情資料不夠"}${verdict}</span></div></div>`;
 }
 
 function showTip(l) { openSheet(tipHtml(l), { dark: true }); }
 
-function drawChart(pts) {
-  const svg = $("#chart");
+// 折線圖：cur＝本期（實線＋底色），prev＝前期（虛線，靠右對齊）
+const textW = t => [...String(t)].reduce((a, c) => a + (/[⺀-鿿＀-￯　-〿]/.test(c) ? 12 : 7), 0);
+function drawChart(svg, o) {
   if (!svg) return;
-  const w = svg.clientWidth || 340, h = 210;
+  const w = svg.clientWidth || 340, h = Number(svg.getAttribute("height")) || 210;
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-  if (!pts.length) { svg.innerHTML = `<text x="${w / 2}" y="${h / 2}" text-anchor="middle" fill="#5B6577" font-size="14">還沒有成交資料</text>`; return; }
-  const L = 54, R = 30, T = 22, B = 26;
-  const vals = pts.map(p => p.median);
-  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const cur = (o.cur || []).map(v => Number(v) || 0), n = cur.length, fmt = o.fmt || fmtCompact;
+  if (!n) { svg.innerHTML = `<text x="${w / 2}" y="${h / 2}" text-anchor="middle" fill="#7A677D" font-size="14">還沒有資料</text>`; return; }
+  const prev = o.prev && o.prev.length ? o.prev.map(v => Number(v) || 0) : null, off = prev ? n - prev.length : 0;
+  const all = prev ? [...cur, ...prev] : cur;
+  let lo = o.zero ? 0 : Math.min(...all), hi = Math.max(...all);
   const pad = (hi - lo) * 0.1 || Math.max(1, hi * 0.05);
-  let ticks = niceTicks(Math.max(0, lo - pad), hi + pad);
+  let ticks = niceTicks(o.zero ? 0 : Math.max(0, lo - pad), hi + pad);
   if (ticks.length < 2) ticks = [Math.max(0, lo - pad), hi + pad];
   lo = ticks[0]; hi = ticks[ticks.length - 1];
-  const n = pts.length;
+  const tickW = Math.max(...ticks.map(v => textW(fmtCompact(v))));
+  const L = Math.max(36, tickW + 12), R = 14, T = 18, B = 24;
   const X = i => L + (w - L - R) * (n > 1 ? i / (n - 1) : 0.5);
-  const Y = v => T + (h - T - B) * (1 - (v - lo) / (hi - lo));
-  const xy = pts.map((p, i) => [X(i), Y(p.median)]);
-  let s = ticks.map(v => `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E6EAF0"/>
-    <text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#6E7787">${esc(fmtCompact(v))}</text>`).join("");
-  if (n > 1) {
-    const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join("");
-    s += `<path d="${line}L${xy[n - 1][0]},${h - B}L${xy[0][0]},${h - B}Z" fill="#FFE0EE"/>`;
-    s += `<path d="${line}" fill="none" stroke="#FF4F9A" stroke-width="2" stroke-linejoin="round"/>`;
+  const Y = v => T + (h - T - B) * (1 - (v - lo) / (hi - lo || 1));
+  const path = pts => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
+  let s = ticks.map(v => `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F3DDE8"/>
+    <text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#7A677D">${esc(fmtCompact(v))}</text>`).join("");
+  if (prev) {
+    const pp = prev.map((v, k) => [X(k + off), Y(v)]);
+    if (pp.length > 1) s += `<path d="${path(pp)}" fill="none" stroke="#A898AC" stroke-width="1.5" stroke-dasharray="4 4" stroke-linejoin="round"/>`;
   }
-  const every = Math.max(1, Math.ceil(n / 6));   // 日期標籤不要擠在一起
-  s += xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${n > 20 ? 3 : 4}" fill="#FF4F9A" stroke="#fff" stroke-width="1.5"/>
-    ${(n - 1 - i) % every === 0 ? `<text x="${x}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#6E7787">${esc(pts[i].date.slice(5).replace("-", "/"))}</text>` : ""}`).join("");
+  const xy = cur.map((v, i) => [X(i), Y(v)]);
+  if (n > 1) {
+    s += `<path d="${path(xy)}L${xy[n - 1][0]},${Y(lo)}L${xy[0][0]},${Y(lo)}Z" fill="#FF4F9A" fill-opacity=".12"/>`;
+    s += `<path d="${path(xy)}" fill="none" stroke="#FF4F9A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  const every = Math.max(1, Math.ceil(n / 5));   // 日期標籤不要擠在一起
+  for (let i = n - 1; i >= 0; i -= every) {
+    const lab = String(o.labels[i] || "").slice(5).replace("-", "/");
+    s += `<text x="${Math.min(Math.max(X(i), L + 14), w - R - 14)}" y="${h - 7}" text-anchor="middle" font-size="11" fill="#7A677D">${esc(lab)}</text>`;
+  }
   const [lx, ly] = xy[n - 1];
-  s += `<text x="${lx}" y="${ly - 10}" text-anchor="end" font-size="12" font-weight="700" fill="#1E2533">${esc(fmtCompact(vals[n - 1]))}</text><g id="hov"></g>`;
+  s += `<circle cx="${lx}" cy="${ly}" r="4" fill="#FF4F9A" stroke="#fff" stroke-width="2"/>`;
+  s += `<text x="${lx - 6}" y="${Math.max(12, ly - 9)}" text-anchor="end" font-size="12" font-weight="700" fill="#2A1F2D" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(fmt(cur[n - 1]))}</text><g class="hov"></g>`;
   svg.innerHTML = s;
-  const hov = svg.querySelector("#hov");
+  const hov = svg.querySelector(".hov");
   const show = ev => {
     const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * (w / r.width);
-    let i = 0;
-    xy.forEach(([px], k) => { if (Math.abs(px - x) < Math.abs(xy[i][0] - x)) i = k; });
-    const [px, py] = xy[i], p = pts[i];
-    const lines = [p.date, `中位價 ${fmtPrice(p.median)}`, `成交 ${p.n} 筆　最低 ${fmtCompact(p.min)}`];
-    const bw = 158, bh = 62, bx = px + 12 + bw < w ? px + 12 : px - 12 - bw, by = Math.max(4, Math.min(py - bh / 2, h - B - bh));
-    hov.innerHTML = `<line x1="${px}" x2="${px}" y1="${T - 8}" y2="${h - B}" stroke="#AEB7C4" stroke-dasharray="3 3"/>
-      <circle cx="${px}" cy="${py}" r="7" fill="none" stroke="#FF4F9A" stroke-width="2"/>
-      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#241634" stroke="#4E3466"/>
-      ${lines.map((t, k) => `<text x="${bx + 10}" y="${by + 18 + k * 17}" font-size="12" fill="${k ? "#F7F1FA" : "#C9B6D6"}">${esc(t)}</text>`).join("")}`;
+    const i = Math.max(0, Math.min(n - 1, Math.round((x - L) / ((w - L - R) / Math.max(1, n - 1)))));
+    const [px, py] = xy[i], lines = o.tip ? o.tip(i) : [o.labels[i], fmt(cur[i])];
+    const bw = Math.max(...lines.map(textW)) + 20, bh = 14 + lines.length * 17;
+    const bx = px + 12 + bw < w ? px + 12 : Math.max(2, px - 12 - bw), by = Math.max(4, Math.min(py - bh / 2, h - B - bh));
+    hov.innerHTML = `<line x1="${px}" x2="${px}" y1="${T - 6}" y2="${h - B}" stroke="#B9A7BC" stroke-dasharray="3 3"/>
+      <circle cx="${px}" cy="${py}" r="6" fill="#fff" stroke="#FF4F9A" stroke-width="2.5"/>
+      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="7" fill="#241634" stroke="#4E3466"/>
+      ${lines.map((t, k) => `<text x="${bx + 10}" y="${by + 19 + k * 17}" font-size="12" fill="${k ? "#F7F1FA" : "#C9B6D6"}"${k === 1 ? ' font-weight="700"' : ""}>${esc(t)}</text>`).join("")}`;
   };
   svg.onpointerdown = svg.onpointermove = show;
   svg.onpointerleave = () => { hov.innerHTML = ""; };
@@ -1398,6 +1931,7 @@ function bind() {
   $("#btn-refresh").onclick = () => {
     if (S.detail) { S.detail.listings = null; renderDetailBody(); loadDetail(); }
     else if (S.tab === "market") loadMarket(true);
+    else if (S.tab === "home") loadHome(true);
     else refreshAll();
   };
   $("#alert-close").onclick = () => { S.alertMsg = ""; renderAlert(); };
@@ -1427,6 +1961,7 @@ function bind() {
   $("#mmore").onclick = () => { S.mk.shown += 40; renderMarket(); };
   $("#conds").addEventListener("click", e => {
     if (e.target.closest("#add-cond")) return openCondSheet();
+    if (e.target.closest("#deal-only")) { S.mk.dealOnly = !S.mk.dealOnly; applyFilters(); return; }
     const del = e.target.closest("[data-del]");
     if (del) { S.mk.conds = S.mk.conds.filter((_, i) => i !== Number(del.dataset.del)); applyFilters(); }
   });
@@ -1435,6 +1970,26 @@ function bind() {
     const r = S.mk.rows[Number(c.dataset.i)]; if (r) openDetail(r.it.key, r.l.id);
   });
 
+  $("#home").addEventListener("click", e => {
+    const h = src.home; if (!h) { if (e.target.closest('[data-act="home-retry"]')) loadHome(true); return; }
+    const deal = e.target.closest("[data-deal]");
+    if (deal) { const x = h.deals.top[Number(deal.dataset.deal)]; if (x) openDetail(x.item, x.id); return; }
+    const tr = e.target.closest("[data-trend]");
+    if (tr) {
+      const x = homeLists(h)[Number(tr.dataset.trend)]; if (!x) return;
+      const k = splitTrendKey(x.key);
+      openDetail(k.item, null, { tab: "trend", trendGrade: k.grade });
+      return;
+    }
+    const hl = e.target.closest("[data-hl]");
+    if (hl) { S.home.list = hl.dataset.hl; renderHome(); return; }
+    if (e.target.closest('[data-act="all-deals"]')) showAllDeals();
+  });
+
+  $("#detail").addEventListener("change", e => {
+    const d = S.detail;
+    if (d && e.target.id === "sell-opt") { d.sellId = e.target.value; renderDetailBody(); }
+  });
   $("#detail").addEventListener("click", e => {
     const d = S.detail; if (!d) return;
     const act = e.target.closest("[data-act]")?.dataset.act;
@@ -1446,7 +2001,15 @@ function bind() {
     const gf = e.target.closest("[data-gf]");
     if (gf) { d.gradeFilter = gf.dataset.gf; renderDetailBody(); return; }
     const tg = e.target.closest("[data-tg]");
-    if (tg) { d.trendGrade = Number(tg.dataset.tg); renderDetailBody(); return; }
+    if (tg) { d.tr.grade = Number(tg.dataset.tg); renderDetailBody(); return; }
+    const trr = e.target.closest("[data-tr]");
+    if (trr) { d.tr.range = Number(trr.dataset.tr); renderDetailBody(); return; }
+    const tm = e.target.closest("[data-tm]");
+    if (tm) { d.tr.metric = tm.dataset.tm; renderDetailBody(); return; }
+    const lg = e.target.closest("[data-lg]");
+    if (lg) { d.lgroup = lg.dataset.lg; renderDetailBody(); return; }
+    const lr = e.target.closest("[data-lrow]");
+    if (lr) { d.sellId = lr.dataset.lrow; d.tab = "sell"; renderDetailSeg(); renderDetailBody(); $("#detail").scrollTop = 0; return; }
     const row = e.target.closest("[data-row]");
     if (row) { const l = d.listings.find(x => x.id === row.dataset.row); if (l) showTip(l); }
   });
@@ -1461,7 +2024,10 @@ function bind() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && (S.due || (S.nextAt && Date.now() >= S.nextAt))) { S.due = false; refreshAll(); }
   });
-  window.addEventListener("resize", () => { if (S.detail && S.detail.tab === "trend") renderDetailBody(); });
+  window.addEventListener("resize", () => {
+    if (S.detail && S.detail.tab === "trend") renderDetailBody();
+    else if (!S.detail && S.tab === "home" && src.home) renderHome();
+  });
   setInterval(tickSubline, 1000);
 }
 
@@ -1471,13 +2037,14 @@ function init() {
   refreshAll();
 }
 
-window.App = { S, src, showTab, openDetail, closeDetail, loadMarket, applyFilters, refreshAll, addWatch, watchMenu, showTip, renderDetailBody };
+window.App = { S, src, showTab, openDetail, closeDetail, loadMarket, loadHome, applyFilters, refreshAll, addWatch, watchMenu, showTip, renderDetailBody };
 document.addEventListener("DOMContentLoaded", init);
 </script>
 <script>
   document.getElementById("btn-refresh").innerHTML = ICON.refresh;
   document.getElementById("ic-list").innerHTML = ICON.list;
   document.getElementById("ic-market").innerHTML = ICON.market;
+  document.getElementById("ic-chart").innerHTML = ICON.chart;
   document.getElementById("ic-gear").innerHTML = ICON.gear;
 </script>
 </body>

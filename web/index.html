@@ -32,6 +32,10 @@
     </div>
   </section>
 
+  <section id="view-home" hidden>
+    <div id="home"></div>
+  </section>
+
   <section id="view-market" hidden>
     <div class="searchbar">
       <div class="field"><input id="q" type="search" placeholder="搜尋裝備，例如：強化紫" enterkeyhint="search" autocomplete="off"></div>
@@ -84,6 +88,7 @@
 
 <nav class="tabbar">
   <button data-tab="watch" class="on"><span id="ic-list"></span>關注<span class="badge" id="badge" hidden></span></button>
+  <button data-tab="home"><span id="ic-chart"></span>行情</button>
   <button data-tab="market"><span id="ic-market"></span>交易所</button>
   <button data-tab="settings"><span id="ic-gear"></span>設定</button>
 </nav>
@@ -96,6 +101,7 @@
   document.getElementById("btn-refresh").innerHTML = ICON.refresh;
   document.getElementById("ic-list").innerHTML = ICON.list;
   document.getElementById("ic-market").innerHTML = ICON.market;
+  document.getElementById("ic-chart").innerHTML = ICON.chart;
   document.getElementById("ic-gear").innerHTML = ICON.gear;
 </script>
 </body>
